@@ -162,7 +162,10 @@ function listen(turn){
       clearTimeout(micTimer);
       $('micRetry').classList.add('hidden');
       micStatus('🟢 SPEAK NOW — MICROPHONE ACTIVE',true);
-      void WitiFX.mic(true);
+      // Diagnostic isolation: do not open a second getUserMedia stream while SpeechRecognition is running.
+      // The audio meter is temporarily disabled in this test to check for microphone capture contention.
+      WitiFX.stop();
+      micDiag('State','Listening (speech recognition only; audio meter disabled)');
     };
     r.onresult=event=>{
       if(!valid()||rec!==r)return;
@@ -208,7 +211,7 @@ function listen(turn){
       closeRecognition();
       micStatus('Listening paused — reconnecting…');
       // No arbitrary three-session limit: browsers routinely end recognition sessions.
-      retryTimer=setTimeout(()=>{if(valid())listen(turn)},80);
+      retryTimer=setTimeout(()=>{if(valid())listen(turn)},650);
     };
     diagnosticStarts++;
     micDiag('Count',diagnosticStarts);
