@@ -378,7 +378,7 @@ function ledDigit(num){const path={a:'M12 6 H48 L42 12 H18 Z',b:'M51 8 L57 14 V4
 $('multi').onclick=()=>screen('entry');
 $('back').onclick=()=>screen('home');
 $('joinChoice').onclick=()=>$('joinForm').classList.toggle('hidden');
-$('original').onclick=()=>location.href='../original.html';
+$('original').onclick=()=>location.href='./classic.html';
 async function enter(action){
   if(busy)return;
   const name=$('name').value.trim();
