@@ -19,6 +19,21 @@ let currentTurn=null, utterance=null, rec=null, voiceGeneration=0, retryTimer, m
 let micAttempts=0, readyPending=false, submitting=false;
 let recognitionBlocked=false;
 let choiceMode=false;
+let quizmasterFinished=false,choiceRevealTimer=null,choiceRevealTurn=null;
+function clearChoiceReveal(){clearTimeout(choiceRevealTimer);choiceRevealTimer=null;choiceRevealTurn=null}
+function revealChoicesWhenReady(){
+  if(!choiceMode||!mine(state?.turn))return;
+  if(!quizmasterFinished){$('choices').classList.add('hidden');micStatus('QUIZMASTER SPEAKING — ANSWERS FOLLOW');return}
+  const turn=state.turn;
+  if(choiceRevealTurn===turn)return;
+  clearChoiceReveal();choiceRevealTurn=turn;
+  choiceRevealTimer=setTimeout(()=>{
+    if(choiceMode&&mine(turn)&&quizmasterFinished){
+      $('choices').classList.remove('hidden');micStatus('MULTIPLE CHOICE — TAP AN ANSWER');
+    }
+  },quizmasterEnabled()?500:0);
+}
+
 const quizmasterEnabled=()=>localStorage.getItem('witi-quizmaster-enabled')!=='false';
 function closeOverflows(e){if(e.target.closest('details.quiet-menu,details.classic-overflow'))return;document.querySelectorAll('details.quiet-menu[open]').forEach(d=>d.open=false)}
 document.addEventListener('pointerdown',closeOverflows);
@@ -235,7 +250,9 @@ function announce(turn,name,question){
     if(generation!==voiceGeneration||!mine(turn))return;
     clearTimeout(speechTimer);
     if(utterance){utterance.onend=utterance.onerror=null;utterance=null}
-    retryTimer=setTimeout(()=>{if(generation===voiceGeneration&&!choiceMode)listen(turn)},120);
+    quizmasterFinished=true;
+    if(choiceMode)revealChoicesWhenReady();
+    else retryTimer=setTimeout(()=>{if(generation===voiceGeneration&&!choiceMode)listen(turn)},120);
   };
   if(!quizmasterEnabled()||!window.speechSynthesis||!window.SpeechSynthesisUtterance){done();return}
   micStatus('🔊 QUIZMASTER SPEAKING');
@@ -334,6 +351,7 @@ function paintTurn(){
   for(const id of ['repeat','pass','choicesToggle','modeToggle'])$(id).disabled=!player.you||!q||submitting;
   if(currentTurn!==d.turn){
     currentTurn=d.turn;readyPending=false;
+    clearChoiceReveal();quizmasterFinished=false;
     stopVoice();
     $('choices').classList.add('hidden');$('heard').textContent='';$('feedback').textContent='';
     $('micRetry').classList.toggle('hidden',!player.you||!SR);
@@ -414,15 +432,15 @@ function showChoicesForTurn(){
   const q=activeBank()[state.questionId];
   if(!q)return;
   const box=$('choices');
-  box.classList.remove('hidden');
+  box.classList.add('hidden');
   box.replaceChildren(...(Array.isArray(q.options)?q.options:[]).map(o=>{
     const button=document.createElement('button');button.textContent=o;
     button.onclick=()=>submit(o,'choice');return button;
   }));
   $('modeToggle').textContent='VOICE MODE';
   $('choicesToggle').textContent='VOICE MODE';
-  micStatus('MULTIPLE CHOICE — TAP AN ANSWER');
   $('micRetry').classList.add('hidden');
+  revealChoicesWhenReady();
 }
 function setChoiceMode(enabled){
   choiceMode=enabled;
@@ -433,9 +451,11 @@ function setChoiceMode(enabled){
     closeRecognition(); // Keep quizmaster speech playing; only the microphone stops.
     showChoicesForTurn();
   }else{
+    clearChoiceReveal();
     $('choices').classList.add('hidden');
-    stopVoice();
-    announce(state.turn,'',activeBank()[state.questionId].q);
+    // Do not replay the question. Start listening immediately when speech has finished.
+    if(quizmasterFinished){recognitionBlocked=false;closeRecognition();listen(state.turn)}
+    else micStatus('QUIZMASTER SPEAKING — VOICE READY AFTER QUESTION');
   }
 }
 $('modeToggle').onclick=()=>setChoiceMode(!choiceMode);
