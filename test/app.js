@@ -1,6 +1,6 @@
 import {config} from '../config.js';
 import {practiceRPC} from './practice.js';
-import {bank} from '../bank.js';
+import {bank} from './bank.js';
 
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -182,7 +182,7 @@ function listen(turn){
       const correct=alternatives.find(t=>accepted.some(a=>normalize(t)===normalize(a)));
       if(repeat){announce(turn,'',q.q);return}
       if(pass){void submit('','pass');return}
-      if(correct){void submit(correct,'voice');return}
+      if(correct){void submit(q.answer,'voice');return}
       // As in the original quiz, do not treat an uncertain interim transcript as a wrong answer.
       if(result.isFinal){
         // Ignore incorrect guesses, conversation and background noise.
