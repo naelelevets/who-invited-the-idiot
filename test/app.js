@@ -1,6 +1,8 @@
 import {config} from '../config.js';
 import {practiceRPC} from './practice.js';
 import {bank} from './bank.js?v=aliases12';
+import {devBank} from './dev-bank.js?v=1';
+const activeBank=()=>practice?devBank:bank;
 
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -79,7 +81,7 @@ function saveChess(d){
 }
 async function rpc(kind,action,fields={}){
   const start=performance.now();
-  if(practice){const data=practiceRPC(kind,action,fields,bank);if(kind==='witi_chess')clockOffset=data.serverMs-performance.now();return data;}
+  if(practice){const data=practiceRPC(kind,action,fields,devBank);if(kind==='witi_chess')clockOffset=data.serverMs-performance.now();return data;}
   const r=await fetch(config.url.replace(/\/$/,'')+'/rest/v1/rpc/'+kind,{
     method:'POST',headers:{apikey:config.key,'Content-Type':'application/json'},
     body:JSON.stringify({action,token:session.token,room_code:session.code||null,...fields}),
@@ -176,7 +178,7 @@ function listen(turn){
       if(!result)return;
       const pass=alternatives.some(t=>/^(pass|skip|don.?t know|i don.?t know|no idea|dunno|next question|give up)[.!]?$/i.test(t.trim()));
       const repeat=alternatives.some(t=>/^(repeat|repeat the question|say that again|again please|pardon|what was the question|one more time)$/i.test(t.trim()));
-      const q=bank[state.questionId];
+      const q=activeBank()[state.questionId];
       const normalize=t=>String(t??'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
       const accepted=[q?.answer,...(q?.aliases||[])].filter(Boolean);
       const correct=alternatives.find(t=>accepted.some(a=>normalize(t)===normalize(a)));
@@ -288,7 +290,7 @@ function paintTurn(){
     $('activeName').textContent='GAME STARTING';
     return;
   }
-  const player=active(d),local=self(d),q=bank[d.questionId];
+  const player=active(d),local=self(d),q=activeBank()[d.questionId];
   if(!player)return;
   $('activeName').textContent=player.name.toUpperCase()+' — '+(player.you?'YOUR TURN':'ANSWERING');
   $('ownTime').textContent=local?seconds(remaining(local,d)):'—';
@@ -372,13 +374,13 @@ $('settingsToggle').onclick=()=>$('settingsBody').classList.toggle('hidden');
 $('saveSettings').onclick=()=>act('settings',{difficulty_choice:$('difficulty').value});
 $('start').onclick=()=>act('start');$('again').onclick=()=>act('replay');$('endSettings').onclick=()=>act('lobby');
 $('pass').onclick=()=>submit('','pass');
-$('repeat').onclick=()=>{if(mine(state?.turn))announce(state.turn,'',bank[state.questionId].q)};
+$('repeat').onclick=()=>{if(mine(state?.turn))announce(state.turn,'',activeBank()[state.questionId].q)};
 $('micRetry').onclick=()=>{if(mine(state?.turn)){stopVoice();micAttempts=0;recognitionBlocked=false;listen(state.turn)}};
 $('choicesToggle').onclick=()=>{
   const box=$('choices');
   box.classList.toggle('hidden');
   if(box.classList.contains('hidden'))return;
-  const q=bank[state.questionId];
+  const q=activeBank()[state.questionId];
   stopVoice();micStatus('Multiple choice');
   $('micRetry').classList.toggle('hidden',!SR);
   const options=Array.isArray(q.options)?q.options:[];
