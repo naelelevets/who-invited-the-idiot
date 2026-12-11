@@ -55,3 +55,41 @@ body.spectator-mode .settings-content{background:#101c1d}
 body.spectator-mode #gameMenu>summary{color:#e1f4e8}
 @media(prefers-reduced-motion:reduce){body.spectator-out{animation:none}}
 @media(max-height:650px){#game .clock .led-digit{height:clamp(100px,26vh,140px)}#game .question{min-height:75px;margin:12px 0}}
+
+/* v17 — black-glass digital display, not coloured pub-menu panels */
+:root{--led:#39ff14;--led-dim:#071b05;--panel-glow:#39ff1440}
+html,body{background:#030303!important;color:#f1f1f1}
+body{background:#030303!important}
+body .panel{background:#0a0a0a!important;border-color:#252525!important;box-shadow:none!important}
+#home .mode-buttons button{background:#101010;color:#f4f4f4;border-color:#444}
+#home .mode-buttons button+button{background:#151515;color:#f4f4f4;border-color:#444}
+#home .mode-buttons button:active{border-color:#39ff14;color:#39ff14}
+.settings-content{background:#121212;border-color:#393939}
+#game{background:#050505!important;border:0!important;box-shadow:none!important;padding:8px 4px}
+body:not(.spectator-mode) #game:not(.hidden)~*{}
+body:has(#game:not(.hidden)) h1,
+body:has(#game:not(.hidden)) .sub,
+body:has(#game:not(.hidden)) .witi-settings,
+body:has(#game:not(.hidden)) main>p:last-child{display:none!important}
+#game #playerBar,#game #activeName,#game #gameDifficulty{display:none!important}
+#game .roomline{justify-content:flex-end}
+#gameMenu>summary{font-size:21px;color:#bcbcbc;padding:3px 12px}
+#game #clock{background:#000!important}
+#game #ledClock{filter:drop-shadow(0 0 6px var(--led)) drop-shadow(0 0 17px var(--led-dim))}
+#game .led-on{fill:var(--led)}
+#game .dial-label{color:#777}
+#game .track{background:#1c1c1c}
+#game #question{color:#f4f4f4}
+#game #micStatus{color:#a6a6a6}
+#game #micStatus.on{color:#39ff14}
+#game #pass{color:#ccc;border-color:#444;background:#111}
+body.your-turn-glow::after{border:1px solid #39ff1455;box-shadow:inset 0 0 8px #39ff1418;animation:none}
+body.spectator-mode{background:radial-gradient(ellipse at 50% 42%,#0a2607,#020402 78%)!important}
+body.spectator-amber{background:radial-gradient(ellipse at 50% 42%,#2b1c00,#050300 78%)!important}
+body.spectator-red{background:radial-gradient(ellipse at 50% 42%,#300505,#060101 78%)!important}
+body.spectator-out{background:#020202!important}
+body.spectator-mode #game{background:transparent!important}
+body.spectator-mode #waitingBoard h2{color:#f2f2f2}
+body.spectator-mode #waitingScores .player-row{color:#eee}
+#gameMenu .settings-content button{background:#1b1b1b;color:#eee;border-color:#555}
+@media(max-height:650px){#game .question{margin:10px 0}}
