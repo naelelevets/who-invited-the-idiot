@@ -28,10 +28,10 @@ const mine=(turn)=>state?.phase==='playing'&&state.turn===turn&&active(state)?.y
 const remaining=(p,d=state)=>Math.max(0,p.timeMs-(p.key===d.activeKey&&d.startedMs!=null?Math.max(0,serverNow()-d.startedMs):0));
 const starting=d=>d.gameStartsMs!=null&&d.gameStartsMs>serverNow();
 function screen(id){
-  if(id!=='game'){document.body.classList.remove('your-turn-glow');WitiFX.tick(0,false);document.body.classList.remove('critical-screen');for(const [k,v] of Object.entries({'--led':'#39fa7d','--led-dim':'#061409','--panel-glow':'#39fa7d66'}))document.documentElement.style.setProperty(k,v);}
+  if(id!=='game'){document.body.classList.remove('spectator-mode','spectator-safe','spectator-amber','spectator-red','spectator-out','your-turn-glow');WitiFX.tick(0,false);document.body.classList.remove('critical-screen');for(const [k,v] of Object.entries({'--led':'#39fa7d','--led-dim':'#061409','--panel-glow':'#39fa7d66'}))document.documentElement.style.setProperty(k,v);}
   viewId=id;
   for(const x of ['home','entry','lobby','game','end'])$(x).classList.toggle('hidden',x!==id);
-  $('scores').classList.toggle('hidden',id!=='home');
+  // Local leaderboards remain inside the home settings menu.
   if(id==='home')renderScores();
 }
 function sorted(players){return [...players].sort((a,b)=>b.score-a.score||b.timeMs-a.timeMs||a.name.localeCompare(b.name))}
@@ -283,6 +283,10 @@ function paintTurn(){
   document.body.classList.toggle('your-turn-glow',!waiting&&!!active(d)?.you);
   const player=active(d);
   const spectator=!waiting&&!player?.you;
+  const localPlayer=self(d);
+  const ownSeconds=localPlayer?seconds(remaining(localPlayer,d)):0;
+  document.body.classList.toggle('spectator-mode',spectator);
+  for(const tone of ['safe','amber','red','out'])document.body.classList.toggle('spectator-'+tone,spectator&&(localPlayer?.out||ownSeconds===0?'out':ownSeconds>30?'safe':ownSeconds>10?'amber':'red')===tone);
   $('turnBody').classList.toggle('hidden',waiting||spectator);
   $('waitingBoard').classList.toggle('hidden',!spectator);
   $('playerBar').classList.toggle('hidden',spectator);
@@ -293,7 +297,7 @@ function paintTurn(){
     WitiFX.tick(0,false);
     document.body.classList.remove('critical-screen');
     $('activeName').textContent='WAITING FOR '+player.name.toUpperCase();
-    $('waitingTitle').textContent=player.name+' is answering';
+    $('waitingTitle').textContent=localPlayer?.out?'YOU ARE OUT':player.name+' is answering';
     const ordered=sorted(d.players);
     $('waitingScores').replaceChildren(...ordered.map((p,i)=>{
       const line=document.createElement('div');line.className='player-row'+(p.key===d.activeKey?' active':'');
@@ -301,7 +305,7 @@ function paintTurn(){
       name.textContent=(i+1)+'. '+p.name+(p.you?' (YOU)':'')+(p.out?' — OUT':'');
       score.textContent=p.score+' ✓';line.append(name,score);return line;
     }));
-    $('gameStatus').textContent='Scores update automatically · Your question appears when it is your turn';
+    $('gameStatus').textContent='';
     return;
   }
   if(waiting){
@@ -336,7 +340,7 @@ function paintTurn(){
   }
   const secs=seconds(remaining(player,d));
   WitiFX.tick(secs,player.you&&d.startedMs!=null&&secs>0,d.turn);
-  const hue=secs>30?'#39fa7d':secs>10?'#ffbc39':'#ff4141';
+  const hue=secs>30?'#4bd3a2':secs>10?'#e7a95d':'#e76c7d';
   for(const [k,v] of Object.entries({'--led':hue,'--led-dim':secs>30?'#061409':secs>10?'#251905':'#270606','--panel-glow':hue+'66'}))document.documentElement.style.setProperty(k,v);
   $('fill').style.background=hue;
   $('gameStatus').textContent=player.connected===false?'Active player offline — leave room if needed.':practice?'LOCAL PRACTICE — no server connection':'';
