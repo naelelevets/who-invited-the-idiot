@@ -4,6 +4,9 @@ import {bank} from '../bank.js';
 
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let diagnosticStarts=0;
+function micDiag(field,value){const node=document.getElementById('diag'+field);if(node)node.textContent=String(value)}
+
 const teamKey='qf_party_team_scores_v23', chessKey='witi-chess-top-five-v02', store='witi-chess-dev-v01';
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
@@ -137,6 +140,7 @@ async function beginAnswerClock(turn){
   }
 }
 function fallback(turn,message){
+  micDiag('State','Fallback: '+message);
   if(!mine(turn))return;
   closeRecognition();
   micStatus(message);
@@ -153,6 +157,7 @@ function listen(turn){
     const r=new SR();rec=r;
     r.lang='en-GB';r.continuous=false;r.interimResults=true;r.maxAlternatives=3;
     r.onstart=()=>{
+      micDiag('State','Listening (session '+diagnosticStarts+')');
       if(!valid())return;
       clearTimeout(micTimer);
       $('micRetry').classList.add('hidden');
@@ -165,6 +170,7 @@ function listen(turn){
       if(!result||!result.length)return;
       const alternatives=Array.from(result).map(item=>item.transcript).filter(Boolean);
       const text=alternatives[0]||'';
+      micDiag('Heard',(result.isFinal?'FINAL: ':'PARTIAL: ')+(alternatives.join(' | ')||'(empty)'));
       $('heard').textContent='Heard: '+text;
       if(!result)return;
       const pass=alternatives.some(t=>/^(pass|skip|don.?t know|i don.?t know|no idea|dunno|next question|give up)[.!]?$/i.test(t.trim()));
@@ -184,6 +190,8 @@ function listen(turn){
       }
     };
     r.onerror=event=>{
+      micDiag('Error',event.error||'Unknown');
+      micDiag('State','Error');
       if(!valid())return;
       if(['no-speech','aborted'].includes(event.error))return;
       if(['not-allowed','service-not-allowed','audio-capture'].includes(event.error)){
@@ -195,12 +203,16 @@ function listen(turn){
       micStatus('Recognition interrupted ('+event.error+'). Retrying…');
     };
     r.onend=()=>{
+      micDiag('State','Ended — '+(rec===r&&valid()?'restarting':'inactive'));
       if(rec!==r||!valid())return;
       closeRecognition();
       micStatus('Listening paused — reconnecting…');
       // No arbitrary three-session limit: browsers routinely end recognition sessions.
       retryTimer=setTimeout(()=>{if(valid())listen(turn)},80);
     };
+    diagnosticStarts++;
+    micDiag('Count',diagnosticStarts);
+    micDiag('State','Starting recognition session '+diagnosticStarts);
     micStatus('Getting microphone ready…');
     micTimer=setTimeout(()=>{if(valid()&&rec===r)fallback(turn,'Microphone did not start. Tap Enable Microphone or use multiple choice.')},4000);
     r.start();
