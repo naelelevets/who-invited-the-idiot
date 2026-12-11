@@ -159,6 +159,7 @@ export const devBank=[
   {
     "q": "What animal barks?",
     "answer": "Dog",
+    "aliases": ["A dog", "The dog"],
     "options": [
       "Cat",
       "Sheep",
@@ -224,6 +225,7 @@ export const devBank=[
   {
     "q": "How many months are in a year?",
     "answer": "Twelve",
+    "aliases": ["12"],
     "options": [
       "Ten",
       "Eleven",
