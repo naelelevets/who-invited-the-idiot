@@ -147,3 +147,15 @@ main>p.muted:last-child{display:none!important}
 #homeSettings>.settings-content>details>summary{font-size:13px;letter-spacing:.06em;color:#eee}
 #homeSettings #scores{background:#0a0a0a!important;border-color:#333!important}
 #homeSettings label{display:block;font-size:13px;color:#ddd;padding:10px}
+
+/* v22 — shared top-right overflow, consistent header, paired controls */
+main{position:relative}
+body:not(.spectator-mode) h1{color:#39ff14!important;text-shadow:0 0 12px #39ff1466!important}
+#homeSettings{position:absolute;top:62px;right:4px;margin:0;z-index:60}
+#home{margin-top:44px}
+#game .minimal-actions{justify-content:space-between;align-items:center;gap:10px}
+#game #modeToggle,#game #pass{min-height:39px;padding:8px 12px;font-size:11px;letter-spacing:.02em;background:#101010!important;border:1px solid #494949!important;color:#eee!important}
+#game #modeToggle{white-space:nowrap}
+#game #choices:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#game #choices button{background:#101010!important;border:1px solid #494949!important;color:#f3f3f3!important;min-height:55px}
+@media(max-width:360px){#game #modeToggle{font-size:10px}}
