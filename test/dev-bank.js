@@ -68,6 +68,7 @@ export const devBank=[
   {
     "q": "How many wheels does a standard bicycle have?",
     "answer": "Two",
+    "aliases": ["2", "A pair", "Two wheels"],
     "options": [
       "One",
       "Two",
