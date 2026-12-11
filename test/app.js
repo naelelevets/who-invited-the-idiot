@@ -281,8 +281,29 @@ function paintTurn(){
   if(viewId!=='game'||d?.phase!=='playing')return;
   const waiting=starting(d);
   document.body.classList.toggle('your-turn-glow',!waiting&&!!active(d)?.you);
-  $('turnBody').classList.toggle('hidden',waiting);
+  const player=active(d);
+  const spectator=!waiting&&!player?.you;
+  $('turnBody').classList.toggle('hidden',waiting||spectator);
+  $('waitingBoard').classList.toggle('hidden',!spectator);
+  $('playerBar').classList.toggle('hidden',spectator);
   $('countdown').classList.toggle('hidden',!waiting);
+  if(spectator){
+    stopVoice();
+    currentTurn=d.turn;
+    WitiFX.tick(0,false);
+    document.body.classList.remove('critical-screen');
+    $('activeName').textContent='WAITING FOR '+player.name.toUpperCase();
+    $('waitingTitle').textContent=player.name+' is answering';
+    const ordered=sorted(d.players);
+    $('waitingScores').replaceChildren(...ordered.map((p,i)=>{
+      const line=document.createElement('div');line.className='player-row'+(p.key===d.activeKey?' active':'');
+      const name=document.createElement('span'),score=document.createElement('span');
+      name.textContent=(i+1)+'. '+p.name+(p.you?' (YOU)':'')+(p.out?' — OUT':'');
+      score.textContent=p.score+' ✓';line.append(name,score);return line;
+    }));
+    $('gameStatus').textContent='Scores update automatically · Your question appears when it is your turn';
+    return;
+  }
   if(waiting){
     WitiFX.tick(0,false);
     const label='GET READY · '+seconds(d.gameStartsMs-serverNow());
@@ -290,7 +311,7 @@ function paintTurn(){
     $('activeName').textContent='GAME STARTING';
     return;
   }
-  const player=active(d),local=self(d),q=activeBank()[d.questionId];
+  const local=self(d),q=activeBank()[d.questionId];
   if(!player)return;
   $('activeName').textContent=player.name.toUpperCase()+' — '+(player.you?'YOUR TURN':'ANSWERING');
   $('ownTime').textContent=local?seconds(remaining(local,d)):'—';
