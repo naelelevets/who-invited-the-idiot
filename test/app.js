@@ -18,6 +18,10 @@ let busy=false, queue=Promise.resolve(), roomGeneration=0, pending=0;
 let currentTurn=null, utterance=null, rec=null, voiceGeneration=0, retryTimer, micTimer, speechTimer;
 let micAttempts=0, readyPending=false, submitting=false;
 let recognitionBlocked=false;
+let choiceMode=false;
+const quizmasterEnabled=()=>localStorage.getItem('witi-quizmaster-enabled')!=='false';
+function closeOverflows(e){if(e.target.closest('details.quiet-menu,details.classic-overflow'))return;document.querySelectorAll('details.quiet-menu[open]').forEach(d=>d.open=false)}
+document.addEventListener('pointerdown',closeOverflows);
 const save=()=>{if(!practice)write(store,session)};
 const status=t=>$('status').textContent=t;
 const serverNow=()=>performance.now()+clockOffset;
@@ -149,7 +153,7 @@ function fallback(turn,message){
   $('micRetry').classList.toggle('hidden',!SR);
 }
 function listen(turn){
-  if(!mine(turn)||starting(state)||submitting||rec)return;
+  if(choiceMode||!mine(turn)||starting(state)||submitting||rec)return;
   if(!SR){fallback(turn,'Voice unavailable. Use multiple choice.');return}
   if(recognitionBlocked)return;
   micAttempts++;
@@ -179,7 +183,7 @@ function listen(turn){
       const pass=alternatives.some(t=>/^(pass|skip|don.?t know|i don.?t know|no idea|dunno|next question|give up)[.!]?$/i.test(t.trim()));
       const repeat=alternatives.some(t=>/^(repeat|repeat the question|say that again|again please|pardon|what was the question|one more time)$/i.test(t.trim()));
       const q=activeBank()[state.questionId];
-      const normalize=t=>String(t??'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+      const normalize=t=>String(t??'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(a|an|the)\b/g,' ').replace(/\s+/g,' ').trim().replace(/ /g,'');
       const accepted=[q?.answer,...(q?.aliases||[])].filter(Boolean);
       const correct=alternatives.find(t=>accepted.some(a=>normalize(t)===normalize(a)));
       if(repeat){announce(turn,'',q.q);return}
@@ -230,9 +234,9 @@ function announce(turn,name,question){
     if(generation!==voiceGeneration||!mine(turn))return;
     clearTimeout(speechTimer);
     if(utterance){utterance.onend=utterance.onerror=null;utterance=null}
-    retryTimer=setTimeout(()=>{if(generation===voiceGeneration)listen(turn)},120);
+    retryTimer=setTimeout(()=>{if(generation===voiceGeneration&&!choiceMode)listen(turn)},120);
   };
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){done();return}
+  if(!quizmasterEnabled()||!window.speechSynthesis||!window.SpeechSynthesisUtterance){done();return}
   micStatus('🔊 QUIZMASTER SPEAKING');
   try{
     const u=new SpeechSynthesisUtterance(name?name+'. '+question:question);
@@ -326,13 +330,14 @@ function paintTurn(){
   if($('question').textContent!==(q?.q||'Loading question…'))$('question').textContent=q?.q||'Loading question…';
   // The sixth-question bonus must not appear before a player has answered anything.
   $('bonus').classList.toggle('hidden',player.asked===0||player.asked%6!==0);
-  for(const id of ['repeat','pass','choicesToggle'])$(id).disabled=!player.you||!q||submitting;
+  for(const id of ['repeat','pass','choicesToggle','modeToggle'])$(id).disabled=!player.you||!q||submitting;
   if(currentTurn!==d.turn){
     currentTurn=d.turn;readyPending=false;
     stopVoice();
     $('choices').classList.add('hidden');$('heard').textContent='';$('feedback').textContent='';
     $('micRetry').classList.toggle('hidden',!player.you||!SR);
     if(player.you&&q){
+      if(choiceMode){showChoicesForTurn();}
       // Start the server-authoritative chess clock when the question is shown,
       // not after the quizmaster finishes speaking or the microphone opens.
       void beginAnswerClock(d.turn);
@@ -403,19 +408,37 @@ $('start').onclick=()=>act('start');$('again').onclick=()=>act('replay');$('endS
 $('pass').onclick=()=>submit('','pass');
 $('repeat').onclick=()=>{if(mine(state?.turn))announce(state.turn,'',activeBank()[state.questionId].q)};
 $('micRetry').onclick=()=>{if(mine(state?.turn)){stopVoice();micAttempts=0;recognitionBlocked=false;listen(state.turn)}};
-$('choicesToggle').onclick=()=>{
-  const box=$('choices');
-  box.classList.toggle('hidden');
-  if(box.classList.contains('hidden'))return;
+function showChoicesForTurn(){
+  if(!state||!mine(state.turn))return;
   const q=activeBank()[state.questionId];
-  stopVoice();micStatus('Multiple choice');
-  $('micRetry').classList.toggle('hidden',!SR);
-  const options=Array.isArray(q.options)?q.options:[];
-  box.replaceChildren(...options.map(o=>{
-    const b=document.createElement('button');b.textContent=o;b.onclick=()=>submit(o,'choice');return b
+  if(!q)return;
+  const box=$('choices');
+  box.classList.remove('hidden');
+  box.replaceChildren(...(Array.isArray(q.options)?q.options:[]).map(o=>{
+    const button=document.createElement('button');button.textContent=o;
+    button.onclick=()=>submit(o,'choice');return button;
   }));
-  void beginAnswerClock(state.turn);
-};
+  $('modeToggle').textContent='VOICE MODE';
+  $('choicesToggle').textContent='VOICE MODE';
+  micStatus('MULTIPLE CHOICE — TAP AN ANSWER');
+  $('micRetry').classList.add('hidden');
+}
+function setChoiceMode(enabled){
+  choiceMode=enabled;
+  $('modeToggle').textContent=enabled?'VOICE MODE':'MULTIPLE CHOICE';
+  $('choicesToggle').textContent=enabled?'VOICE MODE':'MULTIPLE CHOICE';
+  if(!mine(state?.turn))return;
+  if(enabled){
+    closeRecognition(); // Keep quizmaster speech playing; only the microphone stops.
+    showChoicesForTurn();
+  }else{
+    $('choices').classList.add('hidden');
+    stopVoice();
+    announce(state.turn,'',activeBank()[state.questionId].q);
+  }
+}
+$('modeToggle').onclick=()=>setChoiceMode(!choiceMode);
+$('choicesToggle').onclick=()=>setChoiceMode(!choiceMode);
 $('showPlayers').onclick=()=>$('playerBar').classList.toggle('hidden');
 setInterval(()=>{if(session.code&&!document.hidden)act('sync')},1200);
 setInterval(paintTurn,100);
