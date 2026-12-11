@@ -19,6 +19,7 @@ let currentTurn=null, utterance=null, rec=null, voiceGeneration=0, retryTimer, m
 let micAttempts=0, readyPending=false, submitting=false;
 let recognitionBlocked=false;
 let choiceMode=false,playersExpanded=false;
+let practiceStartDeadline=null,practiceStartKey=null;
 let quizmasterFinished=false,choiceRevealTimer=null,choiceRevealTurn=null;
 function clearChoiceReveal(){clearTimeout(choiceRevealTimer);choiceRevealTimer=null;choiceRevealTurn=null}
 function revealChoicesWhenReady(){
@@ -45,7 +46,7 @@ const self=d=>d.players.find(p=>p.you);
 const active=d=>d.players.find(p=>p.key===d.activeKey);
 const mine=(turn)=>state?.phase==='playing'&&state.turn===turn&&active(state)?.you;
 const remaining=(p,d=state)=>Math.max(0,p.timeMs-(p.key===d.activeKey&&d.startedMs!=null?Math.max(0,serverNow()-d.startedMs):0));
-const starting=d=>d.gameStartsMs!=null&&d.gameStartsMs>serverNow();
+const starting=d=>d.gameStartsMs!=null&&(practice&&practiceStartDeadline!=null?performance.now()<practiceStartDeadline:d.gameStartsMs>serverNow());
 function screen(id){
   if(id!=='game'){document.body.classList.remove('spectator-mode','spectator-safe','spectator-amber','spectator-red','spectator-out','your-turn-glow');WitiFX.tick(0,false);document.body.classList.remove('critical-screen');for(const [k,v] of Object.entries({'--led':'#39ff14','--led-dim':'#061409','--panel-glow':'#39ff1466'}))document.documentElement.style.setProperty(k,v);}
   viewId=id;
@@ -271,6 +272,10 @@ function announce(turn,name,question){
   }catch{done()}
 }
 function render(d){
+  if(practice&&d.phase==='playing'&&d.gameStartsMs!=null){
+    const key=String(d.gameStartsMs);
+    if(practiceStartKey!==key){practiceStartKey=key;practiceStartDeadline=performance.now()+Math.max(0,d.gameStartsMs-d.serverMs)}
+  }else if(d.phase!=='playing'){practiceStartKey=null;practiceStartDeadline=null}
   state=d;
   if(d.phase==='lobby'){
     if(viewId!=='lobby')stopVoice();
@@ -334,7 +339,7 @@ function paintTurn(){
   }
   if(waiting){
     WitiFX.tick(0,false);
-    const count=seconds(d.gameStartsMs-serverNow());
+    const count=seconds(practice&&practiceStartDeadline!=null?practiceStartDeadline-performance.now():d.gameStartsMs-serverNow());
     const display=String(Math.min(99,count)).padStart(2,'0');
     if($('countdown').dataset.number!==display){$('countdown').dataset.number=display;$('countdown').innerHTML='<div class="start-label">GET READY</div><div class="start-led">'+display.split('').map(ledDigit).join('')+'</div>';}
     $('activeName').textContent='GAME STARTING';
@@ -464,6 +469,8 @@ $('choicesToggle').onclick=()=>setChoiceMode(!choiceMode);
 $('showPlayers').onclick=()=>{playersExpanded=!playersExpanded;$('showPlayers').textContent=playersExpanded?'HIDE PLAYERS':'SHOW PLAYERS';$('playerBar').classList.toggle('hidden',!playersExpanded);$('gameMenu').open=false};
 setInterval(()=>{if(session.code&&!document.hidden)act('sync')},1200);
 setInterval(paintTurn,100);
+// Ensure the practice countdown advances even if the browser throttles sync polling.
+setInterval(()=>{if(practice&&state?.phase==='playing'&&practiceStartDeadline!=null&&performance.now()>=practiceStartDeadline&&!pending)void act('sync')},250);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session.code)act('sync')});
 window.addEventListener('online',()=>{if(session.code)act('sync')});
 WitiFX.init();screen('home');if(session.code)act('sync');
