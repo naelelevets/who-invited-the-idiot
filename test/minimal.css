@@ -93,3 +93,23 @@ body.spectator-mode #waitingBoard h2{color:#f2f2f2}
 body.spectator-mode #waitingScores .player-row{color:#eee}
 #gameMenu .settings-content button{background:#1b1b1b;color:#eee;border-color:#555}
 @media(max-height:650px){#game .question{margin:10px 0}}
+
+/* v18: vivid centre-lit spectator gradient; shared 40/20 clock thresholds */
+body:has(#game:not(.hidden)) #homeSettings,
+body:has(#game:not(.hidden)) #status{display:none!important}
+body:has(#game:not(.hidden)){--frame-colour:var(--led)}
+body:has(#game:not(.hidden))::after{border:1px solid color-mix(in srgb,var(--frame-colour) 62%,transparent)!important;box-shadow:inset 0 0 12px color-mix(in srgb,var(--frame-colour) 24%,transparent),0 0 12px color-mix(in srgb,var(--frame-colour) 18%,transparent)!important;animation:none!important}
+body.spectator-mode{--frame-colour:#39ff14;background:radial-gradient(ellipse 105% 78% at 50% 43%,#19df34 0%,#10a72a 28%,#075716 57%,#010602 100%)!important}
+body.spectator-amber{--frame-colour:#ffb000;background:radial-gradient(ellipse 105% 78% at 50% 43%,#ffba16 0%,#e68c00 28%,#794000 57%,#0a0500 100%)!important}
+body.spectator-red{--frame-colour:#ff2020;background:radial-gradient(ellipse 105% 78% at 50% 43%,#ff3930 0%,#df1818 28%,#7c0b0b 57%,#0b0101 100%)!important}
+body.spectator-out{--frame-colour:#222;background:#020202!important}
+body.spectator-mode #waitingBoard h2,body.spectator-mode #waitingTitle,body.spectator-mode #waitingScores .player-row{color:#080b08!important;text-shadow:0 1px 1px #ffffff30}
+body.spectator-mode #waitingScores .player-row{border-bottom-color:#00000035}
+body.spectator-mode #gameMenu>summary{color:#080b08!important}
+body.spectator-out #waitingBoard h2,body.spectator-out #waitingTitle,body.spectator-out #waitingScores .player-row,body.spectator-out #gameMenu>summary{color:#ddd!important;text-shadow:none}
+#countdown.start-count{background:#000!important;border:0!important;box-shadow:none!important;text-align:center;margin:30px auto;padding:28px 0;color:#39ff14}
+#countdown .start-label{color:#bbb;font-size:clamp(18px,5vw,26px);font-weight:750;letter-spacing:.16em;margin-bottom:22px}
+#countdown .start-led{display:flex;justify-content:center;gap:6px;filter:drop-shadow(0 0 9px #39ff14)}
+#countdown .start-led .led-digit{height:clamp(135px,40vw,205px);width:auto}
+#countdown .start-led .led-on{fill:#39ff14}
+#countdown .start-led .led-off{fill:#12200f}
