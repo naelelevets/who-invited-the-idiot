@@ -162,7 +162,8 @@ function listen(turn){
     r.onresult=event=>{
       if(!valid()||rec!==r)return;
       const result=event.results[event.resultIndex];
-      const alternatives=Array.from(result||[]).map(item=>item.transcript);
+      if(!result||!result.length)return;
+      const alternatives=Array.from(result).map(item=>item.transcript).filter(Boolean);
       const text=alternatives[0]||'';
       $('heard').textContent='Heard: '+text;
       if(!result)return;
@@ -177,9 +178,11 @@ function listen(turn){
       if(correct){void submit(correct,'voice');return}
       // As in the original quiz, do not treat an uncertain interim transcript as a wrong answer.
       if(result.isFinal){
+        // A complete, recognisable answer must be submitted even when incorrect;
+        // otherwise a player could avoid wrong answers indefinitely.
         const selected=alternatives.find(t=>(q?.options||[]).some(o=>normalize(o)===normalize(t)));
-        if(selected)void submit(selected,'voice');
-        else micStatus('Not sure I heard that — try again or say pass');
+        if((selected||text).trim())void submit(selected||text,'voice');
+        else micStatus('Nothing heard — please try again or say pass');
       }
     };
     r.onerror=event=>{
