@@ -166,3 +166,12 @@ body:not(.spectator-mode) h1{color:#39ff14!important;text-shadow:0 0 12px #39ff1
 #game{margin-top:20px!important}
 #game #choices:not(.hidden){animation:witiChoicesAppear .18s ease-out both}
 @keyframes witiChoicesAppear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* v24: keep global dots above, not on, the top border of all non-game panels */
+#homeSettings{top:62px!important;right:4px!important}
+#home,#entry,#lobby,#end{margin-top:82px!important}
+#gameMenu{z-index:70}
+#gameMenu .settings-content{z-index:75}
+#gameMenu #repeat{display:none!important}
+#gameMenu #choicesToggle{display:none!important}
+#gameMenu #showPlayers{display:block}
