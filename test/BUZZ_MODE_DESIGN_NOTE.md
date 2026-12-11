@@ -23,3 +23,9 @@ Recorded: 11 December 2026. **Backlog / concept only; not implemented.**
 - Proposed attacks: **Freeze / Skip Turn** (target misses a go), and **Time Knock** (deduct **10 seconds** from the selected opponent's remaining clock).
 - All players' clocks and attack effects must be server-authoritative, with protection against negative timers, race conditions and abuse. Exact award frequency, inventory caps, timing restrictions and counterplay are undecided.
 - Aim for fun, tactical, chaotic multiplayer; originality is not a prerequisite. **Concept only, no implementation yet.**
+
+## Proposed attack: Scratch Card — 11 December 2026
+- **Name:** Scratch Card.
+- **Effect:** The targeted player's multiple-choice answer options are concealed under a **silver or gold scratch-card coating**. They must **frantically rub/scrub the touchscreen** to reveal the answer text beneath before choosing an answer, while their countdown clock continues ticking.
+- Preserve the normal answer-selection mechanic once revealed. This is a playful time-pressure attack, not a change to the underlying correct answer.
+- To design later: scratch gesture detection, amount of coating to remove, accessibility fallback, touchscreen performance, accidental answer taps, duration/turn scope, and balancing. **Backlog concept only; do not implement yet.**
