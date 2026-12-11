@@ -1,266 +1,393 @@
-// Dedicated local practice questions; never used for live multiplayer.
+// v24: harder, dedicated local practice bank for multiple-choice balance testing. Not used in live multiplayer.
 export const devBank=[
   {
-    "q": "What colour is a standard stop sign?",
-    "answer": "Red",
+    "q": "Which element has the chemical symbol W?",
+    "answer": "Tungsten",
     "options": [
-      "Blue",
-      "Green",
-      "Red",
-      "Purple"
+      "Tungsten",
+      "Tin",
+      "Tantalum",
+      "Titanium"
     ],
-    "category": "Developer test",
-    "difficulty": "easy",
-    "difficultyScore": 1
-  },
-  {
-    "q": "How many days are in a normal week?",
-    "answer": "Seven",
-    "options": [
-      "Five",
-      "Six",
-      "Seven",
-      "Eight"
-    ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "medium",
     "difficultyScore": 2
   },
   {
-    "q": "What animal says meow?",
-    "answer": "Cat",
+    "q": "Which planet has the shortest day in our Solar System?",
+    "answer": "Jupiter",
     "options": [
-      "Dog",
-      "Cat",
-      "Cow",
-      "Duck"
+      "Saturn",
+      "Jupiter",
+      "Mars",
+      "Neptune"
     ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "hard",
     "difficultyScore": 3
   },
   {
-    "q": "What do bees make?",
-    "answer": "Honey",
+    "q": "In which year did the Berlin Wall fall?",
+    "answer": "1989",
     "options": [
-      "Milk",
-      "Honey",
-      "Bread",
-      "Tea"
+      "1987",
+      "1989",
+      "1991",
+      "1993"
     ],
-    "category": "Developer test",
-    "difficulty": "easy",
-    "difficultyScore": 1
-  },
-  {
-    "q": "What colour are ripe bananas usually?",
-    "answer": "Yellow",
-    "options": [
-      "Red",
-      "Blue",
-      "Yellow",
-      "Black"
-    ],
-    "category": "Developer test",
-    "difficulty": "medium",
-    "difficultyScore": 2
-  },
-  {
-    "q": "How many wheels does a standard bicycle have?",
-    "answer": "Two",
-    "aliases": ["2", "A pair", "Two wheels"],
-    "options": [
-      "One",
-      "Two",
-      "Three",
-      "Four"
-    ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "hard",
     "difficultyScore": 3
   },
   {
-    "q": "What do you use to tell the time?",
-    "answer": "Clock",
+    "q": "Which scientist proposed the three laws of planetary motion?",
+    "answer": "Johannes Kepler",
     "options": [
-      "Fork",
-      "Clock",
-      "Spoon",
-      "Brush"
+      "Galileo Galilei",
+      "Isaac Newton",
+      "Johannes Kepler",
+      "Nicolaus Copernicus"
     ],
-    "category": "Developer test",
-    "difficulty": "easy",
-    "difficultyScore": 1
-  },
-  {
-    "q": "Which season follows winter?",
-    "answer": "Spring",
-    "options": [
-      "Autumn",
-      "Summer",
-      "Spring",
-      "Winter"
-    ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "medium",
     "difficultyScore": 2
   },
   {
-    "q": "What do you call frozen water?",
-    "answer": "Ice",
+    "q": "What is the capital of Slovenia?",
+    "answer": "Ljubljana",
     "options": [
-      "Steam",
-      "Ice",
-      "Sand",
-      "Smoke"
+      "Bratislava",
+      "Zagreb",
+      "Ljubljana",
+      "Sarajevo"
     ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "hard",
     "difficultyScore": 3
   },
   {
-    "q": "What shape has three sides?",
-    "answer": "Triangle",
+    "q": "Which novel begins with the line 'Call me Ishmael'?",
+    "answer": "Moby-Dick",
     "options": [
-      "Square",
-      "Circle",
-      "Triangle",
-      "Pentagon"
+      "The Old Man and the Sea",
+      "Moby-Dick",
+      "Treasure Island",
+      "The Great Gatsby"
     ],
-    "category": "Developer test",
-    "difficulty": "easy",
-    "difficultyScore": 1
-  },
-  {
-    "q": "What colour is fresh grass usually?",
-    "answer": "Green",
-    "options": [
-      "Orange",
-      "Green",
-      "Pink",
-      "Purple"
-    ],
-    "category": "Developer test",
-    "difficulty": "medium",
-    "difficultyScore": 2
-  },
-  {
-    "q": "How many fingers are on one human hand including the thumb?",
-    "answer": "Five",
-    "options": [
-      "Four",
-      "Six",
-      "Five",
-      "Seven"
-    ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "hard",
     "difficultyScore": 3
   },
   {
-    "q": "What animal barks?",
-    "answer": "Dog",
-    "aliases": ["A dog", "The dog"],
+    "q": "Which blood vessels carry blood away from the heart?",
+    "answer": "Arteries",
     "options": [
-      "Cat",
-      "Sheep",
-      "Dog",
-      "Horse"
+      "Veins",
+      "Capillaries",
+      "Arteries",
+      "Venules"
     ],
-    "category": "Developer test",
-    "difficulty": "easy",
-    "difficultyScore": 1
-  },
-  {
-    "q": "What do you write with on paper?",
-    "answer": "Pen",
-    "options": [
-      "Plate",
-      "Pen",
-      "Shoe",
-      "Cup"
-    ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "medium",
     "difficultyScore": 2
   },
   {
-    "q": "Which meal is usually eaten in the morning?",
-    "answer": "Breakfast",
+    "q": "Which composer wrote The Four Seasons?",
+    "answer": "Antonio Vivaldi",
     "options": [
-      "Dinner",
-      "Supper",
-      "Breakfast",
-      "Dessert"
+      "Johann Sebastian Bach",
+      "George Frideric Handel",
+      "Antonio Vivaldi",
+      "Wolfgang Amadeus Mozart"
     ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "hard",
     "difficultyScore": 3
   },
   {
-    "q": "What is the opposite of hot?",
-    "answer": "Cold",
+    "q": "Which country has the most natural lakes?",
+    "answer": "Canada",
     "options": [
-      "Wet",
-      "Bright",
-      "Cold",
-      "Fast"
+      "Finland",
+      "Russia",
+      "Canada",
+      "Sweden"
     ],
-    "category": "Developer test",
-    "difficulty": "easy",
-    "difficultyScore": 1
-  },
-  {
-    "q": "Which object opens a locked door?",
-    "answer": "Key",
-    "options": [
-      "Coin",
-      "Key",
-      "Pencil",
-      "Ball"
-    ],
-    "category": "Developer test",
-    "difficulty": "medium",
-    "difficultyScore": 2
-  },
-  {
-    "q": "How many months are in a year?",
-    "answer": "Twelve",
-    "aliases": ["12"],
-    "options": [
-      "Ten",
-      "Eleven",
-      "Twelve",
-      "Thirteen"
-    ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "hard",
     "difficultyScore": 3
   },
   {
-    "q": "What do you call a baby dog?",
-    "answer": "Puppy",
+    "q": "What is the SI unit of electrical resistance?",
+    "answer": "Ohm",
     "options": [
-      "Kitten",
-      "Calf",
-      "Puppy",
-      "Chick"
+      "Volt",
+      "Ampere",
+      "Watt",
+      "Ohm"
     ],
-    "category": "Developer test",
-    "difficulty": "easy",
-    "difficultyScore": 1
-  },
-  {
-    "q": "Which drink comes from a tap?",
-    "answer": "Water",
-    "options": [
-      "Juice",
-      "Coffee",
-      "Water",
-      "Milk"
-    ],
-    "category": "Developer test",
+    "category": "Developer balance test",
     "difficulty": "medium",
     "difficultyScore": 2
+  },
+  {
+    "q": "What is the largest moon of Saturn?",
+    "answer": "Titan",
+    "options": [
+      "Europa",
+      "Ganymede",
+      "Titan",
+      "Triton"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which treaty formally ended World War I between Germany and the Allied Powers?",
+    "answer": "Treaty of Versailles",
+    "options": [
+      "Treaty of Utrecht",
+      "Treaty of Versailles",
+      "Treaty of Paris",
+      "Treaty of Tordesillas"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which artist painted The Persistence of Memory?",
+    "answer": "Salvador Dalí",
+    "options": [
+      "René Magritte",
+      "Pablo Picasso",
+      "Salvador Dalí",
+      "Joan Miró"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "medium",
+    "difficultyScore": 2
+  },
+  {
+    "q": "What is the hardest naturally occurring mineral on the Mohs scale?",
+    "answer": "Diamond",
+    "options": [
+      "Corundum",
+      "Topaz",
+      "Diamond",
+      "Quartz"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which language family does Finnish belong to?",
+    "answer": "Uralic",
+    "options": [
+      "Germanic",
+      "Slavic",
+      "Romance",
+      "Uralic"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Who discovered penicillin in 1928?",
+    "answer": "Alexander Fleming",
+    "options": [
+      "Louis Pasteur",
+      "Alexander Fleming",
+      "Joseph Lister",
+      "Robert Koch"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "medium",
+    "difficultyScore": 2
+  },
+  {
+    "q": "Which metal is liquid at ordinary room temperature?",
+    "answer": "Mercury",
+    "options": [
+      "Gallium",
+      "Mercury",
+      "Caesium",
+      "Lead"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which ancient civilisation built Machu Picchu?",
+    "answer": "Inca",
+    "options": [
+      "Aztec",
+      "Maya",
+      "Inca",
+      "Olmec"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "What is the longest river in Europe?",
+    "answer": "Volga",
+    "options": [
+      "Danube",
+      "Rhine",
+      "Volga",
+      "Dnieper"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "medium",
+    "difficultyScore": 2
+  },
+  {
+    "q": "Which gas makes up most of Earth's atmosphere?",
+    "answer": "Nitrogen",
+    "options": [
+      "Oxygen",
+      "Carbon dioxide",
+      "Argon",
+      "Nitrogen"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which mathematician is associated with the incompleteness theorems?",
+    "answer": "Kurt Gödel",
+    "options": [
+      "Alan Turing",
+      "Kurt Gödel",
+      "David Hilbert",
+      "Blaise Pascal"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "What is the name of the boundary between Earth's crust and mantle?",
+    "answer": "Mohorovičić discontinuity",
+    "options": [
+      "Gutenberg discontinuity",
+      "Mohorovičić discontinuity",
+      "Lehmann discontinuity",
+      "Tropopause"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "medium",
+    "difficultyScore": 2
+  },
+  {
+    "q": "Which city hosted the first modern Olympic Games in 1896?",
+    "answer": "Athens",
+    "options": [
+      "Paris",
+      "London",
+      "Athens",
+      "Rome"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "What does the prefix 'iso-' mean in chemistry?",
+    "answer": "Equal",
+    "options": [
+      "Equal",
+      "Opposite",
+      "Before",
+      "Without"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which astronomer first observed the four largest moons of Jupiter through a telescope?",
+    "answer": "Galileo Galilei",
+    "options": [
+      "Tycho Brahe",
+      "Johannes Kepler",
+      "Galileo Galilei",
+      "Edwin Hubble"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "medium",
+    "difficultyScore": 2
+  },
+  {
+    "q": "Which British prime minister served immediately before Margaret Thatcher?",
+    "answer": "James Callaghan",
+    "options": [
+      "Edward Heath",
+      "Harold Wilson",
+      "James Callaghan",
+      "John Major"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which organelle is primarily responsible for ATP production in eukaryotic cells?",
+    "answer": "Mitochondrion",
+    "options": [
+      "Ribosome",
+      "Nucleus",
+      "Mitochondrion",
+      "Golgi apparatus"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which ocean trench contains Challenger Deep?",
+    "answer": "Mariana Trench",
+    "options": [
+      "Tonga Trench",
+      "Mariana Trench",
+      "Java Trench",
+      "Puerto Rico Trench"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "medium",
+    "difficultyScore": 2
+  },
+  {
+    "q": "Which metal is the main component of brass?",
+    "answer": "Copper",
+    "options": [
+      "Zinc",
+      "Tin",
+      "Copper",
+      "Iron"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
+  },
+  {
+    "q": "Which scientist introduced the uncertainty principle?",
+    "answer": "Werner Heisenberg",
+    "options": [
+      "Max Planck",
+      "Niels Bohr",
+      "Werner Heisenberg",
+      "Erwin Schrödinger"
+    ],
+    "category": "Developer balance test",
+    "difficulty": "hard",
+    "difficultyScore": 3
   }
 ];
