@@ -77,6 +77,7 @@ function finish(){
 }
 function start(){
  clearInterval(countdownTimer);stopAll();score=0;round=1;number=0;remaining=60;last=0;turn=0;used.clear();running=false;locked=true;starting=true;
+ document.documentElement.style.setProperty('--led','#39ff14');document.documentElement.style.setProperty('--led-dim','#061409');document.documentElement.style.setProperty('--panel-glow','#39ff1466');$('gameMenu').open=false;
  $('end').classList.add('hidden');$('game').classList.remove('hidden');$('classicCountdown').classList.remove('hidden');
  const segments={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
  const paths={a:'M12 6 H48 L42 12 H18 Z',b:'M51 8 L57 14 V47 L51 53 L45 47 V18 Z',c:'M51 58 L57 64 V97 L51 103 L45 97 V64 Z',d:'M12 99 H48 L42 105 H18 Z',e:'M9 58 L15 64 V97 L9 103 L3 97 V64 Z',f:'M9 8 L15 14 V47 L9 53 L3 47 V14 Z',g:'M12 52 H48 L42 58 H18 Z'};
