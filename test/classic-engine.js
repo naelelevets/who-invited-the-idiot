@@ -1,7 +1,7 @@
 import {bank} from './bank.js?v=aliases12';
 const $=id=>document.getElementById(id),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let selectedDifficulty='mixed',teamName='',mistakeCount=0,nextRoastAt=4,lastRoast=-1;
-let running=false,choiceMode=false,score=0,round=1,number=0,remaining=60,last=0,question=null,turn=0,locked=true,rec=null,utterance=null,voiceDone=false,recognitionGeneration=0,readyTimer=0,recognitionRetries=0,used=new Set(),speechTimer=0,feedbackTimer=0,shownAt=0,countdownTimer=0,starting=false;
+let running=false,choiceMode=false,score=0,round=1,number=0,remaining=60,last=0,question=null,turn=0,locked=true,rec=null,utterance=null,voiceDone=false,recognitionGeneration=0,readyTimer=0,recognitionRetries=0,used=new Set(),speechTimer=0,feedbackTimer=0,shownAt=0,countdownTimer=0,starting=false,roundBreaking=false,roundCorrect=0,audioCtx=null;
 const quizmaster=()=>localStorage.getItem('witi-quizmaster-enabled')!=='false';
 const norm=x=>String(x||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const correct=(heard,q)=>{let h=norm(heard).replace(/^(the answer is|i think it is|it is|it's|its|a|an|the) /,'');return [q.answer,...(q.aliases||[])].some(a=>{let v=norm(a);return h===v||h==='the '+v||h==='a '+v||h==='an '+v})};
@@ -109,18 +109,36 @@ function next(){
  $('choices').classList.add('hidden');$('modeToggle').textContent=choiceMode?'VOICE MODE':'MULTIPLE CHOICE';
  shownAt=performance.now();speak(turn);
 }
+function advance(){if(!running)return;if(number>0&&number%6===0){beginRoundBreak();return}next()}
 function answer(ok,method){
  if(!running||locked)return;
  locked=true;stopAll();
- if(ok){score++;remaining+=number%6===0?(method==='choice'?10:20):(method==='choice'?5:10);$('feedback').textContent='CORRECT! +'+(number%6===0?(method==='choice'?10:20):(method==='choice'?5:10))+' SECONDS'}
+ if(ok){score++;roundCorrect++;remaining+=number%6===0?(method==='choice'?10:20):(method==='choice'?5:10);$('feedback').textContent='CORRECT! +'+(number%6===0?(method==='choice'?10:20):(method==='choice'?5:10))+' SECONDS'}
  else $('feedback').textContent=method==='pass'?'PASSED':'INCORRECT — '+question.answer;
  $('ownScore').textContent=score;renderClock();
- if(ok){feedbackTimer=setTimeout(next,550)}else{const roast=roastAfterMistake();sayFeedback('The answer was '+question.answer+'.',()=>{if(!running)return;if(roast){$('feedback').textContent=roast;sayFeedback(roast,()=>{if(running)feedbackTimer=setTimeout(next,180)})}else feedbackTimer=setTimeout(next,180)})}
+ if(ok){feedbackTimer=setTimeout(advance,550)}else{const roast=roastAfterMistake();sayFeedback('The answer was '+question.answer+'.',()=>{if(!running)return;if(roast){$('feedback').textContent=roast;sayFeedback(roast,()=>{if(running)feedbackTimer=setTimeout(advance,180)})}else feedbackTimer=setTimeout(next,180)})}
+}
+function beep(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;const note=(freq,at,duration)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,now+at);gain.gain.exponentialRampToValueAtTime(0.10,now+at+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,now+at+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+at);osc.stop(now+at+duration+0.02)};if(kind==='go'){note(760,0,0.12);note(1040,0.16,0.22)}else note(540,0,0.085)}catch(e){}}
+function beginRoundBreak(){
+ if(!running)return;
+ roundBreaking=true;running=false;locked=true;stopAll();last=0;
+ $('turnBody').classList.add('hidden');$('roundBreak').classList.remove('hidden');
+ const completed=round,upcoming=round+1;
+ $('roundBreakTitle').textContent='ROUND '+completed+' COMPLETE!';
+ $('roundBreakInfo').textContent=roundCorrect+' / 6 correct · '+Math.ceil(remaining)+' seconds left';
+ roundCorrect=0;
+ runCountdown('roundBreakClock',()=>{roundBreaking=false;$('roundBreak').classList.add('hidden');$('turnBody').classList.remove('hidden');running=true;last=0;next();renderClock()});
+}
+function runCountdown(id,done){
+ clearInterval(countdownTimer);
+ const target=$(id),deadline=performance.now()+5000;let previous=-1;
+ const tick=()=>{if(!starting&&!roundBreaking)return;const n=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(n!==previous){previous=n;if(n>0){target.textContent=String(n).padStart(2,'0');beep('tick')}else{clearInterval(countdownTimer);target.textContent='GO!';beep('go');done()}}};
+ tick();countdownTimer=setInterval(tick,75);
 }
 function frame(t){if(running){if(last)remaining-=Math.max(0,Math.min(1,(t-last)/1000));last=t;if(remaining<=0){remaining=0;finish()}renderClock()}requestAnimationFrame(frame)}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function finish(){
- running=false;starting=false;locked=true;clearInterval(countdownTimer);stopAll();WitiFX.tick(0,false);
+ running=false;starting=false;roundBreaking=false;locked=true;clearInterval(countdownTimer);stopAll();WitiFX.tick(0,false);
  $('game').classList.add('hidden');$('end').classList.remove('hidden');$('finalScore').textContent=score+' CORRECT ANSWERS';$('endVerdict').textContent=verdictFor(score);
  let scores=[];try{scores=JSON.parse(localStorage.getItem('witi-classic-rebuilt-scores-v2')||'[]')}catch{}
  scores.push({score,team:teamName,difficulty:selectedDifficulty,date:new Date().toLocaleDateString('en-GB')});scores.sort((a,b)=>b.score-a.score);scores=scores.slice(0,10);
@@ -133,9 +151,9 @@ function start(){
  teamName=$('classicTeam').value.trim()||'TEAM';
  $('gameDifficulty').textContent=teamName.toUpperCase()+' · '+selectedDifficulty.toUpperCase();
  $('classicSetup').classList.add('hidden');
- clearInterval(countdownTimer);stopAll();score=0;round=1;number=0;mistakeCount=0;nextRoastAt=4;lastRoast=-1;remaining=60;last=0;turn=0;used.clear();running=false;locked=true;starting=true;
+ clearInterval(countdownTimer);stopAll();score=0;round=1;number=0;roundCorrect=0;roundBreaking=false;mistakeCount=0;nextRoastAt=4;lastRoast=-1;remaining=60;last=0;turn=0;used.clear();running=false;locked=true;starting=true;
  document.documentElement.style.setProperty('--led','#39ff14');document.documentElement.style.setProperty('--led-dim','#061409');document.documentElement.style.setProperty('--panel-glow','#39ff1466');$('gameMenu').open=false;
- $('end').classList.add('hidden');$('game').classList.remove('hidden');$('classicCountdown').classList.remove('hidden');
+ $('end').classList.add('hidden');$('game').classList.remove('hidden');$('classicCountdown').classList.remove('hidden');$('roundBreak').classList.add('hidden');$('turnBody').classList.remove('hidden');
  const segments={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
  const paths={a:'M12 6 H48 L42 12 H18 Z',b:'M51 8 L57 14 V47 L51 53 L45 47 V18 Z',c:'M51 58 L57 64 V97 L51 103 L45 97 V64 Z',d:'M12 99 H48 L42 105 H18 Z',e:'M9 58 L15 64 V97 L9 103 L3 97 V64 Z',f:'M9 8 L15 14 V47 L9 53 L3 47 V14 Z',g:'M12 52 H48 L42 58 H18 Z'};
  const ledDigit=n=>'<svg class="led-digit" viewBox="0 0 60 112" aria-hidden="true">'+Object.entries(paths).map(([k,p])=>'<path d="'+p+'" class="'+(segments[n].includes(k)?'led-on':'led-off')+'"/>').join('')+'</svg>';
@@ -143,9 +161,9 @@ function start(){
  const tick=()=>{
   if(!starting)return;
   const count=Math.max(0,Math.ceil((deadline-performance.now())/1000));
-  if(count===0){clearInterval(countdownTimer);starting=false;$('classicCountdown').classList.add('hidden');running=true;last=0;next();renderClock();return}
+  if(count===0){clearInterval(countdownTimer);beep('go');starting=false;$('classicCountdown').classList.add('hidden');running=true;last=0;next();renderClock();return}
   const display=String(count).padStart(2,'0');
-  if($('classicCountdown').dataset.number!==display){$('classicCountdown').dataset.number=display;$('classicCountdown').innerHTML='<div class="start-label">GET READY</div><div class="start-led">'+display.split('').map(ledDigit).join('')+'</div>'}
+  if($('classicCountdown').dataset.number!==display){beep('tick');$('classicCountdown').dataset.number=display;$('classicCountdown').innerHTML='<div class="start-label">GET READY</div><div class="start-led">'+display.split('').map(ledDigit).join('')+'</div>'}
  };
  tick();countdownTimer=setInterval(tick,80);
 }
