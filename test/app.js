@@ -34,6 +34,7 @@ const starting=d=>d.gameStartsMs!=null&&d.gameStartsMs>serverNow();
 function screen(id){
   if(id!=='game'){document.body.classList.remove('spectator-mode','spectator-safe','spectator-amber','spectator-red','spectator-out','your-turn-glow');WitiFX.tick(0,false);document.body.classList.remove('critical-screen');for(const [k,v] of Object.entries({'--led':'#39ff14','--led-dim':'#061409','--panel-glow':'#39ff1466'}))document.documentElement.style.setProperty(k,v);}
   viewId=id;
+  $('homeSettings').classList.toggle('hidden',id==='game');
   for(const x of ['home','entry','lobby','game','end'])$(x).classList.toggle('hidden',x!==id);
   // Local leaderboards remain inside the home settings menu.
   if(id==='home')renderScores();
