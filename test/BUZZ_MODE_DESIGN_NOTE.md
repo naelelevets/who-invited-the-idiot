@@ -29,3 +29,7 @@ Recorded: 11 December 2026. **Backlog / concept only; not implemented.**
 - **Effect:** The targeted player's multiple-choice answer options are concealed under a **silver or gold scratch-card coating**. They must **frantically rub/scrub the touchscreen** to reveal the answer text beneath before choosing an answer, while their countdown clock continues ticking.
 - Preserve the normal answer-selection mechanic once revealed. This is a playful time-pressure attack, not a change to the underlying correct answer.
 - To design later: scratch gesture detection, amount of coating to remove, accessibility fallback, touchscreen performance, accidental answer taps, duration/turn scope, and balancing. **Backlog concept only; do not implement yet.**
+
+## Future audience option — 11 December 2026
+- **Kids Mode** is a potential option specifically for Buzz Mode, to be explored later (age-appropriate question selection, presentation and attack balancing to be designed).
+- **Explicitly deferred:** finish the existing Classic Countdown and Chess Countdown/multiplayer experience before developing Buzz Mode or Kids Mode. No implementation now.
