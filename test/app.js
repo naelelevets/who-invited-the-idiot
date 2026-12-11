@@ -162,10 +162,8 @@ function listen(turn){
       clearTimeout(micTimer);
       $('micRetry').classList.add('hidden');
       micStatus('🟢 SPEAK NOW — MICROPHONE ACTIVE',true);
-      // Diagnostic isolation: do not open a second getUserMedia stream while SpeechRecognition is running.
-      // The audio meter is temporarily disabled in this test to check for microphone capture contention.
-      WitiFX.stop();
-      micDiag('State','Listening (speech recognition only; audio meter disabled)');
+      // Keep microphone capture exclusive to SpeechRecognition. No secondary meter stream.
+      micDiag('State','Listening (speech recognition only)');
     };
     r.onresult=event=>{
       if(!valid()||rec!==r)return;
