@@ -24,7 +24,7 @@ export function practiceRPC(kind,action,fields,bank){
    d.players.find(p=>p.key===key).asked++;
    pick();nextBot=0;
  };
- const finish=(correct)=>{const p=d.players.find(p=>p.key===d.activeKey);p.timeMs=Math.max(0,p.timeMs-(now-(d.startedMs??now)));if(correct&&p.timeMs>0){p.score++;p.timeMs+=p.asked%6===0?20000:10000}if(p.timeMs<=0){p.out=true;d.phase='ended';d.winnerKey=d.players.find(x=>!x.out).key;return}answeredThisRound++;
+ const finish=(correct,method='voice')=>{const p=d.players.find(p=>p.key===d.activeKey);p.timeMs=Math.max(0,p.timeMs-(now-(d.startedMs??now)));if(correct&&p.timeMs>0){p.score++;p.timeMs+=(p.asked%6===0?20000:10000)*(method==='choice'?0.5:1)}if(p.timeMs<=0){p.out=true;d.phase='ended';d.winnerKey=d.players.find(x=>!x.out).key;return}answeredThisRound++;
   const alive=d.players.filter(x=>!x.out).length;
   if(answeredThisRound>=alive){round++;answeredThisRound=0}
   begin(p.you?'bot':'local')};
@@ -34,6 +34,6 @@ export function practiceRPC(kind,action,fields,bank){
  if(d.phase==='playing'&&now>=d.gameStartsMs){if(d.startedMs!=null&&now-d.startedMs>=d.players.find(p=>p.key===d.activeKey).timeMs)finish(false);else if(d.activeKey==='bot'){
    if(d.startedMs==null){d.startedMs=now;nextBot=now+2500}
    if(now>=nextBot)finish(false)
-  }else if(fields.turn===d.turn){if(action==='ready')d.startedMs??=now;if(action==='answer'||action==='pass'){const q=bank[d.questionId];finish(action==='answer'&&[q.answer,...(q.aliases||[])].some(x=>normalize(x)===normalize(fields.answer)))}}}
+  }else if(fields.turn===d.turn){if(action==='ready')d.startedMs??=now;if(action==='answer'||action==='pass'){const q=bank[d.questionId];finish(action==='answer'&&[q.answer,...(q.aliases||[])].some(x=>normalize(x)===normalize(fields.answer)),fields.method)}}}
  d.serverMs=now;return structuredClone(d);
 }
