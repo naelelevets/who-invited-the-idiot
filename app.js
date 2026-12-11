@@ -165,13 +165,21 @@ function listen(turn){
       const alternatives=Array.from(result||[]).map(item=>item.transcript);
       const text=alternatives[0]||'';
       $('heard').textContent='Heard: '+text;
+      if(!result)return;
+      const pass=alternatives.some(t=>/^(pass|skip|don.?t know|i don.?t know|no idea|dunno|next question|give up)[.!]?$/i.test(t.trim()));
+      const repeat=alternatives.some(t=>/^(repeat|repeat the question|say that again|again please|pardon|what was the question|one more time)$/i.test(t.trim()));
+      const q=bank[state.questionId];
+      const normalize=t=>String(t??'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+      const accepted=[q?.answer,...(q?.aliases||[])].filter(Boolean);
+      const correct=alternatives.find(t=>accepted.some(a=>normalize(t)===normalize(a)));
+      if(repeat){announce(turn,'',q.q);return}
+      if(pass){void submit('','pass');return}
+      if(correct){void submit(correct,'voice');return}
+      // As in the original quiz, do not treat an uncertain interim transcript as a wrong answer.
       if(result.isFinal){
-        const pass=alternatives.some(t=>/^(pass|skip|don.?t know|i don.?t know|no idea|dunno|next question|give up)[.!]?$/i.test(t.trim()));
-        const q=bank[state.questionId];
-        const normalize=t=>String(t??'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
-        const accepted=[q?.answer,...(q?.aliases||[])].filter(Boolean);
-        const best=alternatives.find(t=>accepted.some(a=>normalize(t)===normalize(a)))||text;
-        void submit(best,pass?'pass':'voice');
+        const selected=alternatives.find(t=>(q?.options||[]).some(o=>normalize(o)===normalize(t)));
+        if(selected)void submit(selected,'voice');
+        else micStatus('Not sure I heard that — try again or say pass');
       }
     };
     r.onerror=event=>{
