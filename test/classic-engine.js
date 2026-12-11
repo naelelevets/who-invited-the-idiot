@@ -90,7 +90,7 @@ function finish(){
  scores.push({score,team:teamName,difficulty:selectedDifficulty,date:new Date().toLocaleDateString('en-GB')});scores.sort((a,b)=>b.score-a.score);scores=scores.slice(0,10);
  try{localStorage.setItem('witi-classic-rebuilt-scores-v2',JSON.stringify(scores))}catch{}
  $('bestScore').textContent='PERSONAL BEST: '+(scores[0]?.score||0)+' CORRECT';
- $('classicLeaderboard').innerHTML='<h3>CLASSIC LEADERBOARD</h3>'+scores.map((entry,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:9px 12px"><span>'+(i+1)+'. '+entry.date+'</span><strong>'+entry.score+' CORRECT</strong></div>').join('');
+ $('classicLeaderboard').innerHTML='<h3>CLASSIC LEADERBOARD</h3>'+scores.map((entry,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:9px 12px"><span>'+(i+1)+'. '+escapeHtml(entry.team||'TEST ENTRY')+' <small style="color:#888">'+escapeHtml((entry.difficulty||'').toUpperCase())+'</small></span><strong>'+entry.score+' CORRECT</strong></div>').join('');
 }
 function start(){
  selectedDifficulty=$('classicDifficulty').value;
