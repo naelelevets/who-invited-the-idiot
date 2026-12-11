@@ -18,7 +18,7 @@ let busy=false, queue=Promise.resolve(), roomGeneration=0, pending=0;
 let currentTurn=null, utterance=null, rec=null, voiceGeneration=0, retryTimer, micTimer, speechTimer;
 let micAttempts=0, readyPending=false, submitting=false;
 let recognitionBlocked=false;
-let choiceMode=false;
+let choiceMode=false,playersExpanded=false;
 let quizmasterFinished=false,choiceRevealTimer=null,choiceRevealTurn=null;
 function clearChoiceReveal(){clearTimeout(choiceRevealTimer);choiceRevealTimer=null;choiceRevealTurn=null}
 function revealChoicesWhenReady(){
@@ -49,6 +49,7 @@ const starting=d=>d.gameStartsMs!=null&&d.gameStartsMs>serverNow();
 function screen(id){
   if(id!=='game'){document.body.classList.remove('spectator-mode','spectator-safe','spectator-amber','spectator-red','spectator-out','your-turn-glow');WitiFX.tick(0,false);document.body.classList.remove('critical-screen');for(const [k,v] of Object.entries({'--led':'#39ff14','--led-dim':'#061409','--panel-glow':'#39ff1466'}))document.documentElement.style.setProperty(k,v);}
   viewId=id;
+  if(id!=='game')playersExpanded=false;
   $('homeSettings').classList.toggle('hidden',id==='game');
   for(const x of ['home','entry','lobby','game','end'])$(x).classList.toggle('hidden',x!==id);
   // Local leaderboards remain inside the home settings menu.
@@ -312,7 +313,7 @@ function paintTurn(){
   for(const tone of ['safe','amber','red','out'])document.body.classList.toggle('spectator-'+tone,spectator&&ownTone===tone);
   $('turnBody').classList.toggle('hidden',waiting||spectator);
   $('waitingBoard').classList.toggle('hidden',!spectator);
-  $('playerBar').classList.toggle('hidden',spectator);
+  $('playerBar').classList.toggle('hidden',spectator||!playersExpanded);
   $('countdown').classList.toggle('hidden',!waiting);
   if(spectator){
     stopVoice();
@@ -460,7 +461,7 @@ function setChoiceMode(enabled){
 }
 $('modeToggle').onclick=()=>setChoiceMode(!choiceMode);
 $('choicesToggle').onclick=()=>setChoiceMode(!choiceMode);
-$('showPlayers').onclick=()=>$('playerBar').classList.toggle('hidden');
+$('showPlayers').onclick=()=>{playersExpanded=!playersExpanded;$('showPlayers').textContent=playersExpanded?'HIDE PLAYERS':'SHOW PLAYERS';$('playerBar').classList.toggle('hidden',!playersExpanded);$('gameMenu').open=false};
 setInterval(()=>{if(session.code&&!document.hidden)act('sync')},1200);
 setInterval(paintTurn,100);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session.code)act('sync')});
