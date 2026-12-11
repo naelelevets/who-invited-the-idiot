@@ -1,6 +1,6 @@
 import {config} from '../config.js';
 import {practiceRPC} from './practice.js';
-import {bank} from './bank.js';
+import {bank} from './bank.js?v=aliases12';
 
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
