@@ -1,6 +1,6 @@
 import {bank} from './bank.js?v=aliases12';
 const $=id=>document.getElementById(id),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let selectedDifficulty='mixed',teamName='';
+let selectedDifficulty='mixed',teamName='',mistakeCount=0,nextRoastAt=4,lastRoast=-1;
 let running=false,choiceMode=false,score=0,round=1,number=0,remaining=60,last=0,question=null,turn=0,locked=true,rec=null,utterance=null,voiceDone=false,recognitionGeneration=0,readyTimer=0,recognitionRetries=0,used=new Set(),speechTimer=0,feedbackTimer=0,shownAt=0,countdownTimer=0,starting=false;
 const quizmaster=()=>localStorage.getItem('witi-quizmaster-enabled')!=='false';
 const norm=x=>String(x||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -38,6 +38,42 @@ function speak(id){
  status('🔊 QUIZMASTER SPEAKING');
  try{const u=new SpeechSynthesisUtterance(question.q);utterance=u;u.lang='en-GB';u.rate=1.12;const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='en-gb');if(voice)u.voice=voice;u.onend=done;u.onerror=done;speechTimer=setTimeout(()=>{if(utterance===u){try{speechSynthesis.cancel()}catch{}done()}},Math.max(3500,Math.min(10500,question.q.length*95)));speechSynthesis.speak(u)}catch{done()}
 }
+const quizRoasts=[
+"Are you lot actually trying?","I've seen more intelligence in a packet of crisps.",
+"Have you considered appointing someone clever to the team?",
+"Would you like easier questions? Perhaps colours and shapes?",
+"I'm not angry. Just profoundly disappointed.",
+"You're making the wrong answers look like a team sport.",
+"Is this a quiz team or a support group for guessing?",
+"Well, at least you're consistent. Consistently wrong.",
+"Even the clock is embarrassed for you.",
+"I've heard better answers from a broken toaster.",
+"Have you tried knowing things? Just a thought.",
+"The confidence is impressive. The accuracy, less so.",
+"Perhaps ask the furniture. It might know.",
+"Another triumph for the completely clueless.",
+"You're really putting the idiot into Who Invited the Idiot.",
+"I'd offer a hint, but I fear we'd be here all evening.",
+"Your collective brain cell appears to be on holiday.",
+"Well, that's another one for the spectacularly wrong collection.",
+"Don't worry. Nobody expected much after the last few.",
+"That answer was brave. Not correct, but brave.",
+"Jesus Christ, you're absolutely bloody hopeless.",
+"Bloody hell, has anyone here ever watched a quiz show?",
+"At this point, guessing would be an improvement.",
+"Is there a clever person hiding somewhere in the room?",
+"You're making a compelling case for going back to school.",
+"Good news: there's still plenty of room for improvement.",
+"That was impressively rubbish. Carry on.",
+"Did you all agree on being this hopeless?",
+"Somewhere, a pub quiz is grateful you stayed home.",
+"I'd say better luck next time, but let's be realistic."
+];
+
+const finalVerdictPools=[["Were you playing, or just shouting at the furniture?","I've seen more points on a blunt pencil.","That score is less a result and more a cry for help.","The scoreboard would like to remain anonymous.","Even a stopped clock gets two things right a day. You didn't.","Congratulations on discovering the bottom of the scoreboard.","Did you answer anything, or just admire the timer?","The only thing you mastered was running out of time.","I've seen potatoes show more promise in a quiz.","Your score has been reported missing. No one's looking.","A goldfish could have beaten that with a lucky guess.","Well, at least you managed to press Start.","I've seen better performances from a disconnected microphone.","That's not a score. That's a rounding error.","The questions were general knowledge, not classified secrets.","You'd have scored more by answering at random. Probably.","If ignorance were an Olympic sport, you'd still miss the podium.","I was going to congratulate you, but I couldn't find a reason."],["I've seen brighter performances from a broken lightbulb.","A few points! Did someone accidentally know something?","You got on the board. The board isn't thrilled.","That was less a quiz and more a series of unfortunate guesses.","The good news is you beat zero. Just.","You're making mediocrity look positively ambitious.","Not your finest hour. More like your finest twelve seconds.","The scoreboard has asked me to lower my expectations.","A small score, but an enormous amount of confidence.","You were within shouting distance of competence. Very loud shouting.","Did the clever one pop out for a cigarette?","I wouldn't put that result on the family Christmas card.","That was a heroic effort to avoid knowing things.","Your score's tiny, but your optimism is magnificent.","Somewhere there's a village missing its quiz champion. Not you.","The timer worked harder than your entire team.","You scraped together a few points like loose change.","A strong start to a career in getting things wrong."],["Not completely hopeless. Just impressively close.","You know a few things. Shame they weren't the questions.","A respectable score, if we're being extremely generous.","You've moved from disaster to mild inconvenience.","That was almost competent. Don't let it go to your head.","The occasional correct answer was a lovely surprise.","You clearly know something. We just can't tell what.","Well done. You've earned a cautious nod of approval.","You're halfway between genius and a confused pigeon.","Not bad for a team apparently sharing one brain cell.","The scoreboard is no longer actively embarrassed.","That performance had moments of actual intelligence.","You made progress! Mostly sideways, but progress.","There were flashes of brilliance. Very brief flashes.","A solid attempt, held together by luck and panic.","I'd say you're improving, but I haven't seen the evidence yet.","Your answers were a fascinating mixture of facts and nonsense.","At least the correct answers weren't all accidents. I hope."],["Not bad. Someone in the room clearly knows something.","A decent score! Who smuggled in the clever person?","That was surprisingly competent. I'm suspicious.","Well played. You may keep your quiz privileges.","You actually listened to some of the questions. Impressive.","Good effort. The scoreboard is cautiously impressed.","You've earned the right to look smug for about ten seconds.","Not shabby at all. Try not to ruin it next time.","I was ready with an insult, but you've made this awkward.","A solid performance from a surprisingly functional team.","You answered enough correctly to make me nervous.","Look at you, knowing things without adult supervision.","The room's average intelligence just went up a notch.","You did well. I may have underestimated you lot.","That score deserves a round of applause. A small one.","You've gone from chaos to credible competition.","Well, somebody clearly paid attention at school.","That was good. Annoyingly good, actually."],["Excellent work. You might actually be invited back.","Bloody hell, someone brought their brain today!","That score is dangerously close to showing off.","Outstanding! Are you sure you didn't swallow an encyclopaedia?","You've absolutely battered the scoreboard. Rude, frankly.","A magnificent performance. I'm running out of insults.","Well, look who thinks they're the cleverest in the room.","That was brilliant. Try to remain insufferable in moderation.","You made those questions look embarrassingly easy.","The scoreboard bows before your enormous brain.","That was a masterclass. I hate how impressed I am.","Your quiz rivals have requested a recount.","Excellent stuff. I'll have to find harder questions.","You've earned bragging rights until your next disaster.","What an absolute belter of a score.","You were on fire. Metaphorically, thankfully.","I was hoping to roast you, but you've ruined my evening.","A cracking result. Don't get too cocky."]];
+function roastAfterMistake(){mistakeCount++;if(mistakeCount<nextRoastAt)return '';nextRoastAt+=4+Math.floor(Math.random()*3);let i=Math.floor(Math.random()*quizRoasts.length);if(i===lastRoast)i=(i+1)%quizRoasts.length;lastRoast=i;return quizRoasts[i]}
+function verdictFor(score){const tier=score<=1?0:score<=3?1:score<=6?2:score<=10?3:4;const pool=finalVerdictPools[tier];return pool[Math.floor(Math.random()*pool.length)]}
+function sayFeedback(text,done){if(!running||!quizmaster()||!window.speechSynthesis||!window.SpeechSynthesisUtterance){done();return}let settled=false;const complete=()=>{if(settled)return;settled=true;clearTimeout(speechTimer);utterance=null;done()};try{const u=new SpeechSynthesisUtterance(text);utterance=u;u.lang='en-GB';u.rate=1.12;const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='en-gb');if(voice)u.voice=voice;u.onend=complete;u.onerror=complete;speechTimer=setTimeout(()=>{if(utterance===u){speechSynthesis.cancel();complete()}},Math.max(2200,Math.min(9500,text.length*90)));speechSynthesis.speak(u)}catch{complete()}}
 function pick(){
  const slot=(number-1)%6,r=round;
  const plans={
@@ -79,13 +115,13 @@ function answer(ok,method){
  if(ok){score++;remaining+=number%6===0?(method==='choice'?10:20):(method==='choice'?5:10);$('feedback').textContent='CORRECT! +'+(number%6===0?(method==='choice'?10:20):(method==='choice'?5:10))+' SECONDS'}
  else $('feedback').textContent=method==='pass'?'PASSED':'INCORRECT — '+question.answer;
  $('ownScore').textContent=score;renderClock();
- feedbackTimer=setTimeout(next,550);
+ if(ok){feedbackTimer=setTimeout(next,550)}else{const roast=roastAfterMistake();sayFeedback('The answer was '+question.answer+'.',()=>{if(!running)return;if(roast){$('feedback').textContent=roast;sayFeedback(roast,()=>{if(running)feedbackTimer=setTimeout(next,180)})}else feedbackTimer=setTimeout(next,180)})}
 }
 function frame(t){if(running){if(last)remaining-=Math.max(0,Math.min(1,(t-last)/1000));last=t;if(remaining<=0){remaining=0;finish()}renderClock()}requestAnimationFrame(frame)}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function finish(){
  running=false;starting=false;locked=true;clearInterval(countdownTimer);stopAll();WitiFX.tick(0,false);
- $('game').classList.add('hidden');$('end').classList.remove('hidden');$('finalScore').textContent=score+' CORRECT ANSWERS';
+ $('game').classList.add('hidden');$('end').classList.remove('hidden');$('finalScore').textContent=score+' CORRECT ANSWERS';$('endVerdict').textContent=verdictFor(score);
  let scores=[];try{scores=JSON.parse(localStorage.getItem('witi-classic-rebuilt-scores-v2')||'[]')}catch{}
  scores.push({score,team:teamName,difficulty:selectedDifficulty,date:new Date().toLocaleDateString('en-GB')});scores.sort((a,b)=>b.score-a.score);scores=scores.slice(0,10);
  try{localStorage.setItem('witi-classic-rebuilt-scores-v2',JSON.stringify(scores))}catch{}
@@ -97,7 +133,7 @@ function start(){
  teamName=$('classicTeam').value.trim()||'TEAM';
  $('gameDifficulty').textContent=teamName.toUpperCase()+' · '+selectedDifficulty.toUpperCase();
  $('classicSetup').classList.add('hidden');
- clearInterval(countdownTimer);stopAll();score=0;round=1;number=0;remaining=60;last=0;turn=0;used.clear();running=false;locked=true;starting=true;
+ clearInterval(countdownTimer);stopAll();score=0;round=1;number=0;mistakeCount=0;nextRoastAt=4;lastRoast=-1;remaining=60;last=0;turn=0;used.clear();running=false;locked=true;starting=true;
  document.documentElement.style.setProperty('--led','#39ff14');document.documentElement.style.setProperty('--led-dim','#061409');document.documentElement.style.setProperty('--panel-glow','#39ff1466');$('gameMenu').open=false;
  $('end').classList.add('hidden');$('game').classList.remove('hidden');$('classicCountdown').classList.remove('hidden');
  const segments={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
