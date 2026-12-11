@@ -28,7 +28,7 @@ const mine=(turn)=>state?.phase==='playing'&&state.turn===turn&&active(state)?.y
 const remaining=(p,d=state)=>Math.max(0,p.timeMs-(p.key===d.activeKey&&d.startedMs!=null?Math.max(0,serverNow()-d.startedMs):0));
 const starting=d=>d.gameStartsMs!=null&&d.gameStartsMs>serverNow();
 function screen(id){
-  if(id!=='game'){document.body.classList.remove('spectator-mode','spectator-safe','spectator-amber','spectator-red','spectator-out','your-turn-glow');WitiFX.tick(0,false);document.body.classList.remove('critical-screen');for(const [k,v] of Object.entries({'--led':'#39fa7d','--led-dim':'#061409','--panel-glow':'#39fa7d66'}))document.documentElement.style.setProperty(k,v);}
+  if(id!=='game'){document.body.classList.remove('spectator-mode','spectator-safe','spectator-amber','spectator-red','spectator-out','your-turn-glow');WitiFX.tick(0,false);document.body.classList.remove('critical-screen');for(const [k,v] of Object.entries({'--led':'#39ff14','--led-dim':'#061409','--panel-glow':'#39ff1466'}))document.documentElement.style.setProperty(k,v);}
   viewId=id;
   for(const x of ['home','entry','lobby','game','end'])$(x).classList.toggle('hidden',x!==id);
   // Local leaderboards remain inside the home settings menu.
@@ -285,8 +285,9 @@ function paintTurn(){
   const spectator=!waiting&&!player?.you;
   const localPlayer=self(d);
   const ownSeconds=localPlayer?seconds(remaining(localPlayer,d)):0;
+  const ownTone=localPlayer?.out||ownSeconds===0?'out':ownSeconds>40?'safe':ownSeconds>20?'amber':'red';
   document.body.classList.toggle('spectator-mode',spectator);
-  for(const tone of ['safe','amber','red','out'])document.body.classList.toggle('spectator-'+tone,spectator&&(localPlayer?.out||ownSeconds===0?'out':ownSeconds>30?'safe':ownSeconds>10?'amber':'red')===tone);
+  for(const tone of ['safe','amber','red','out'])document.body.classList.toggle('spectator-'+tone,spectator&&ownTone===tone);
   $('turnBody').classList.toggle('hidden',waiting||spectator);
   $('waitingBoard').classList.toggle('hidden',!spectator);
   $('playerBar').classList.toggle('hidden',spectator);
@@ -310,8 +311,9 @@ function paintTurn(){
   }
   if(waiting){
     WitiFX.tick(0,false);
-    const label='GET READY · '+seconds(d.gameStartsMs-serverNow());
-    if($('countdown').textContent!==label)$('countdown').textContent=label;
+    const count=seconds(d.gameStartsMs-serverNow());
+    const display=String(Math.min(99,count)).padStart(2,'0');
+    if($('countdown').dataset.number!==display){$('countdown').dataset.number=display;$('countdown').innerHTML='<div class="start-label">GET READY</div><div class="start-led">'+display.split('').map(ledDigit).join('')+'</div>';}
     $('activeName').textContent='GAME STARTING';
     return;
   }
@@ -340,18 +342,18 @@ function paintTurn(){
   }
   const secs=seconds(remaining(player,d));
   WitiFX.tick(secs,player.you&&d.startedMs!=null&&secs>0,d.turn);
-  const hue=secs>30?'#39ff14':secs>10?'#ffb000':'#ff2020';
-  for(const [k,v] of Object.entries({'--led':hue,'--led-dim':secs>30?'#061409':secs>10?'#251905':'#270606','--panel-glow':hue+'66'}))document.documentElement.style.setProperty(k,v);
+  const hue=secs>40?'#39ff14':secs>20?'#ffb000':'#ff2020';
+  for(const [k,v] of Object.entries({'--led':hue,'--led-dim':secs>40?'#061409':secs>20?'#251905':'#270606','--panel-glow':hue+'66'}))document.documentElement.style.setProperty(k,v);
   $('fill').style.background=hue;
-  $('gameStatus').textContent=player.connected===false?'Active player offline — leave room if needed.':practice?'LOCAL PRACTICE — no server connection':'';
+  $('gameStatus').textContent=player.connected===false?'Active player offline — leave room if needed.':'';
   const display=String(Math.min(99,secs)).padStart(2,'0');
   if($('ledClock').dataset.number!==display){
     $('ledClock').dataset.number=display;
     $('ledClock').innerHTML=display.split('').map(ledDigit).join('');
   }
   $('clock').setAttribute('aria-label',secs+' seconds remaining');
-  $('clock').classList.toggle('danger',secs<=10);
-  $('clock').classList.toggle('amber',secs>10&&secs<=30);
+  $('clock').classList.toggle('danger',secs<=20);
+  $('clock').classList.toggle('amber',secs>20&&secs<=40);
   $('fill').style.width=Math.min(100,secs/60*100)+'%';
   const bar=$('playerBar').querySelector('[data-player="'+player.key+'"]');
   if(bar)bar.textContent=secs+'s · '+player.score+' ✓';
