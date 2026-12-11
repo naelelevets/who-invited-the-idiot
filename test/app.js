@@ -286,6 +286,7 @@ function render(d){
     $('difficultyLabel').textContent='Difficulty: '+d.difficulty.toUpperCase();
     drawRows('lobbyPlayers',d.players,null);
     $('hostSettings').classList.toggle('hidden',!d.host);
+    $('shareRoom').classList.toggle('hidden',!d.host||practice);
     if(document.activeElement!==$('difficulty'))$('difficulty').value=d.difficulty;
     return;
   }
@@ -408,7 +409,7 @@ function ledDigit(num){const path={a:'M12 6 H48 L42 12 H18 Z',b:'M51 8 L57 14 V4
 $('multi').onclick=()=>screen('entry');
 $('back').onclick=()=>screen('home');
 $('joinChoice').onclick=()=>$('joinForm').classList.toggle('hidden');
-$('original').onclick=()=>location.href='./classic-rebuilt.html?v=6';
+$('original').onclick=()=>location.href='./classic-rebuilt.html?v=13';
 async function enter(action){
   if(busy)return;
   const name=$('name').value.trim();
@@ -423,6 +424,7 @@ async function enter(action){
   }catch(e){status(e.message)}finally{busy=false}
 }
 $('create').onclick=()=>enter('create');$('join').onclick=()=>enter('join');$('name').value=session.name||'';
+$('shareRoom').onclick=async()=>{const url=new URL('./index.html',location.href).href;const message='Join my Who Invited the Idiot? multiplayer game! Room code: '+session.code;try{if(navigator.share){await navigator.share({title:'Who Invited the Idiot? — Game Invite',text:message,url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(message+' '+url);status('Invite copied — send it to your players')}catch{prompt('Copy your invitation:',message+' '+url)}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(session.code);status('Code copied')}catch{status('Room code: '+session.code)}};
 function leave(){roomGeneration++;stopVoice();practice=false;session={name:session.name};try{localStorage.removeItem(store)}catch{}save();state=null;currentTurn=null;readyPending=false;submitting=false;status('Left room');screen('home')}
 $('leaveGame').onclick=leave;$('leaveLobby').onclick=leave;
