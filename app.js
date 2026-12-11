@@ -151,7 +151,7 @@ function listen(turn){
   const valid=()=>mine(turn)&&generation===voiceGeneration&&!submitting;
   try{
     const r=new SR();rec=r;
-    r.lang='en-GB';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+    r.lang='en-GB';r.continuous=false;r.interimResults=true;r.maxAlternatives=3;
     r.onstart=()=>{
       if(!valid())return;
       clearTimeout(micTimer);
@@ -161,10 +161,18 @@ function listen(turn){
     };
     r.onresult=event=>{
       if(!valid()||rec!==r)return;
-      const result=event.results[event.results.length-1];
-      const text=result[0].transcript;
+      const result=event.results[event.resultIndex];
+      const alternatives=Array.from(result||[]).map(item=>item.transcript);
+      const text=alternatives[0]||'';
       $('heard').textContent='Heard: '+text;
-      if(result.isFinal)void submit(text,/^(pass|skip|don.?t know|i don.?t know|no idea|dunno|next question|give up)[.!]?$/i.test(text.trim())?'pass':'voice');
+      if(result.isFinal){
+        const pass=alternatives.some(t=>/^(pass|skip|don.?t know|i don.?t know|no idea|dunno|next question|give up)[.!]?$/i.test(t.trim()));
+        const q=bank[state.questionId];
+        const normalize=t=>String(t??'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+        const accepted=[q?.answer,...(q?.aliases||[])].filter(Boolean);
+        const best=alternatives.find(t=>accepted.some(a=>normalize(t)===normalize(a)))||text;
+        void submit(best,pass?'pass':'voice');
+      }
     };
     r.onerror=event=>{
       if(!valid())return;
@@ -182,7 +190,7 @@ function listen(turn){
       closeRecognition();
       micStatus('Listening paused — reconnecting…');
       // No arbitrary three-session limit: browsers routinely end recognition sessions.
-      retryTimer=setTimeout(()=>{if(valid())listen(turn)},Math.min(1600,350+Math.floor(micAttempts/5)*200));
+      retryTimer=setTimeout(()=>{if(valid())listen(turn)},80);
     };
     micStatus('Getting microphone ready…');
     micTimer=setTimeout(()=>{if(valid()&&rec===r)fallback(turn,'Microphone did not start. Tap Enable Microphone or use multiple choice.')},4000);
@@ -198,18 +206,20 @@ function announce(turn,name,question){
     if(generation!==voiceGeneration||!mine(turn))return;
     clearTimeout(speechTimer);
     if(utterance){utterance.onend=utterance.onerror=null;utterance=null}
-    retryTimer=setTimeout(()=>{if(generation===voiceGeneration)listen(turn)},160);
+    retryTimer=setTimeout(()=>{if(generation===voiceGeneration)listen(turn)},120);
   };
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){done();return}
   micStatus('🔊 QUIZMASTER SPEAKING');
   try{
     const u=new SpeechSynthesisUtterance(name?name+'. '+question:question);
-    utterance=u;u.lang='en-GB';u.rate=.95;
+    utterance=u;u.lang='en-GB';u.rate=1.12;
+    const british=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='en-gb');
+    if(british)u.voice=british;
     u.onend=done;u.onerror=done;
     speechTimer=setTimeout(()=>{
       if(utterance!==u)return;
       u.onend=u.onerror=null;window.speechSynthesis.cancel();done();
-    },Math.max(5500,(name.length+question.length)*140));
+    },Math.max(3500,Math.min(10500,(name.length+question.length)*95)));
     window.speechSynthesis.speak(u);
   }catch{done()}
 }
