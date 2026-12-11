@@ -282,7 +282,8 @@ function paintTurn(){
   $('ownScore').textContent=local?.score??0;
   $('ownCount').textContent=local?.asked??0;
   if($('question').textContent!==(q?.q||'Loading question…'))$('question').textContent=q?.q||'Loading question…';
-  $('bonus').classList.toggle('hidden',player.asked%6!==0);
+  // The sixth-question bonus must not appear before a player has answered anything.
+  $('bonus').classList.toggle('hidden',player.asked===0||player.asked%6!==0);
   for(const id of ['repeat','pass','choicesToggle'])$(id).disabled=!player.you||!q||submitting;
   if(currentTurn!==d.turn){
     currentTurn=d.turn;readyPending=false;
