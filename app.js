@@ -178,11 +178,9 @@ function listen(turn){
       if(correct){void submit(correct,'voice');return}
       // As in the original quiz, do not treat an uncertain interim transcript as a wrong answer.
       if(result.isFinal){
-        // A complete, recognisable answer must be submitted even when incorrect;
-        // otherwise a player could avoid wrong answers indefinitely.
-        const selected=alternatives.find(t=>(q?.options||[]).some(o=>normalize(o)===normalize(t)));
-        if((selected||text).trim())void submit(selected||text,'voice');
-        else micStatus('Nothing heard — please try again or say pass');
+        // Ignore incorrect guesses, conversation and background noise.
+        // Only a correct answer or explicit pass advances the question.
+        micStatus('Listening — say the answer or pass');
       }
     };
     r.onerror=event=>{
