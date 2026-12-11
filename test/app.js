@@ -1,7 +1,7 @@
 import {config} from '../config.js';
 import {practiceRPC} from './practice.js';
 import {bank} from './bank.js?v=aliases12';
-import {devBank} from './dev-bank.js?v=2';
+import {devBank} from './dev-bank.js?v=3';
 const activeBank=()=>practice?devBank:bank;
 
 const $=id=>document.getElementById(id);
