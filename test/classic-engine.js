@@ -1,6 +1,6 @@
 import {bank} from './bank.js?v=aliases12';
 const $=id=>document.getElementById(id),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let running=false,choiceMode=false,score=0,round=1,number=0,remaining=60,last=0,question=null,turn=0,locked=true,rec=null,utterance=null,voiceDone=false,recognitionGeneration=0,readyTimer=0,recognitionRetries=0,used=new Set(),speechTimer=0,feedbackTimer=0,shownAt=0;
+let running=false,choiceMode=false,score=0,round=1,number=0,remaining=60,last=0,question=null,turn=0,locked=true,rec=null,utterance=null,voiceDone=false,recognitionGeneration=0,readyTimer=0,recognitionRetries=0,used=new Set(),speechTimer=0,feedbackTimer=0,shownAt=0,countdownTimer=0,starting=false;
 const quizmaster=()=>localStorage.getItem('witi-quizmaster-enabled')!=='false';
 const norm=x=>String(x||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const correct=(heard,q)=>{let h=norm(heard).replace(/^(the answer is|i think it is|it is|it's|its|a|an|the) /,'');return [q.answer,...(q.aliases||[])].some(a=>{let v=norm(a);return h===v||h==='the '+v||h==='a '+v||h==='an '+v})};
@@ -66,8 +66,31 @@ function answer(ok,method){
  feedbackTimer=setTimeout(next,550);
 }
 function frame(t){if(running){if(last)remaining-=Math.max(0,Math.min(1,(t-last)/1000));last=t;if(remaining<=0){remaining=0;finish()}renderClock()}requestAnimationFrame(frame)}
-function finish(){running=false;locked=true;stopAll();WitiFX.tick(0,false);$('game').classList.add('hidden');$('end').classList.remove('hidden');$('finalScore').textContent=score+' CORRECT ANSWERS'}
-function start(){score=0;round=1;number=0;remaining=60;last=0;turn=0;used.clear();running=true;locked=true;$('end').classList.add('hidden');$('game').classList.remove('hidden');next();renderClock()}
+function finish(){
+ running=false;starting=false;locked=true;clearInterval(countdownTimer);stopAll();WitiFX.tick(0,false);
+ $('game').classList.add('hidden');$('end').classList.remove('hidden');$('finalScore').textContent=score+' CORRECT ANSWERS';
+ let scores=[];try{scores=JSON.parse(localStorage.getItem('witi-classic-rebuilt-scores')||'[]')}catch{}
+ scores.push({score,date:new Date().toLocaleDateString('en-GB')});scores.sort((a,b)=>b.score-a.score);scores=scores.slice(0,10);
+ try{localStorage.setItem('witi-classic-rebuilt-scores',JSON.stringify(scores))}catch{}
+ $('bestScore').textContent='PERSONAL BEST: '+(scores[0]?.score||0)+' CORRECT';
+ $('classicLeaderboard').innerHTML='<h3>CLASSIC LEADERBOARD</h3>'+scores.map((entry,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:9px 12px"><span>'+(i+1)+'. '+entry.date+'</span><strong>'+entry.score+' CORRECT</strong></div>').join('');
+}
+function start(){
+ clearInterval(countdownTimer);stopAll();score=0;round=1;number=0;remaining=60;last=0;turn=0;used.clear();running=false;locked=true;starting=true;
+ $('end').classList.add('hidden');$('game').classList.remove('hidden');$('classicCountdown').classList.remove('hidden');
+ const segments={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
+ const paths={a:'M12 6 H48 L42 12 H18 Z',b:'M51 8 L57 14 V47 L51 53 L45 47 V18 Z',c:'M51 58 L57 64 V97 L51 103 L45 97 V64 Z',d:'M12 99 H48 L42 105 H18 Z',e:'M9 58 L15 64 V97 L9 103 L3 97 V64 Z',f:'M9 8 L15 14 V47 L9 53 L3 47 V14 Z',g:'M12 52 H48 L42 58 H18 Z'};
+ const ledDigit=n=>'<svg class="led-digit" viewBox="0 0 60 112" aria-hidden="true">'+Object.entries(paths).map(([k,p])=>'<path d="'+p+'" class="'+(segments[n].includes(k)?'led-on':'led-off')+'"/>').join('')+'</svg>';
+ const deadline=performance.now()+5000;
+ const tick=()=>{
+  if(!starting)return;
+  const count=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+  if(count===0){clearInterval(countdownTimer);starting=false;$('classicCountdown').classList.add('hidden');running=true;last=0;next();renderClock();return}
+  const display=String(count).padStart(2,'0');
+  if($('classicCountdown').dataset.number!==display){$('classicCountdown').dataset.number=display;$('classicCountdown').innerHTML='<div class="start-label">GET READY</div><div class="start-led">'+display.split('').map(ledDigit).join('')+'</div>'}
+ };
+ tick();countdownTimer=setInterval(tick,80);
+}
 $('modeToggle').onclick=()=>{choiceMode=!choiceMode;$('modeToggle').textContent=choiceMode?'VOICE MODE':'MULTIPLE CHOICE';if(choiceMode){stopRec();if(voiceDone){$('choices').classList.remove('hidden');status('MULTIPLE CHOICE — TAP AN ANSWER')}else status('QUIZMASTER SPEAKING — ANSWERS FOLLOW')}else{$('choices').classList.add('hidden');if(voiceDone)listen(turn);else status('QUIZMASTER SPEAKING — VOICE READY AFTER QUESTION')}};
 $('pass').onclick=()=>answer(false,'pass');$('leaveGame').onclick=()=>{if(confirm('End this game?'))finish()};$('micRetry').onclick=()=>{stopRec();recognitionRetries=0;listen(turn)};$('again').onclick=start;$('home').onclick=()=>location.href='./index.html';
 $('repeat').onclick=()=>{if(running&&!locked){stopRec();speak(turn)}};
