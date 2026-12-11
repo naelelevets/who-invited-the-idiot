@@ -1,3 +1,4 @@
+import {config} from '../config.js';
 import {bank} from './bank.js?v=aliases12';
 const $=id=>document.getElementById(id),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let selectedDifficulty='mixed',teamName='',mistakeCount=0,nextRoastAt=4,lastRoast=-1;
@@ -144,7 +145,30 @@ function finish(){
  scores.push({score,team:teamName,difficulty:selectedDifficulty,date:new Date().toLocaleDateString('en-GB')});scores.sort((a,b)=>b.score-a.score);scores=scores.slice(0,10);
  try{localStorage.setItem('witi-classic-rebuilt-scores-v2',JSON.stringify(scores))}catch{}
  $('bestScore').textContent='PERSONAL BEST: '+(scores[0]?.score||0)+' CORRECT';
- $('classicLeaderboard').innerHTML='<h3>CLASSIC LEADERBOARD</h3>'+scores.map((entry,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:9px 12px"><span>'+(i+1)+'. '+escapeHtml(entry.team||'TEST ENTRY')+' <small style="color:#888">'+escapeHtml((entry.difficulty||'').toUpperCase())+'</small></span><strong>'+entry.score+' CORRECT</strong></div>').join('');
+ $('classicLeaderboard').innerHTML='<h3>ONLINE CLASSIC LEADERBOARD</h3><p class="muted">Loading scores…</p>';
+ void publishScoreAndLoad();
+}
+
+const scoreApi=config.url+'/rest/v1/witi_classic_scores';
+const scoreHeaders={'apikey':config.key,'Authorization':'Bearer '+config.key,'Content-Type':'application/json'};
+async function loadOnlineScores(){
+ const response=await fetch(scoreApi+'?select=team,difficulty,score&order=score.desc,created_at.asc&limit=10',{headers:scoreHeaders});
+ if(!response.ok)throw Error('Leaderboard read failed ('+response.status+')');
+ const scores=await response.json();
+ $('classicLeaderboard').innerHTML='<h3>ONLINE CLASSIC LEADERBOARD</h3>'+(scores.length?scores.map((entry,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:9px 12px"><span>'+(i+1)+'. '+escapeHtml(entry.team)+' <small style="color:#888">'+escapeHtml(entry.difficulty.toUpperCase())+'</small></span><strong>'+entry.score+' CORRECT</strong></div>').join(''):'<p class="muted">No scores yet — be the first!</p>');
+}
+async function publishScoreAndLoad(){
+ try{
+  const response=await fetch(scoreApi,{method:'POST',headers:{...scoreHeaders,'Prefer':'return=minimal'},body:JSON.stringify({team:teamName.slice(0,24),difficulty:selectedDifficulty,score})});
+  if(!response.ok)throw Error('Score submission failed ('+response.status+')');
+  await loadOnlineScores();
+ }catch(error){$('classicLeaderboard').innerHTML='<h3>ONLINE CLASSIC LEADERBOARD</h3><p class="muted">Online leaderboard unavailable: '+escapeHtml(error.message)+'. Your score is saved on this device.</p>'}
+}
+async function shareGame(){
+ const url=new URL('./index.html',location.href).href;
+ const data={title:'Who Invited the Idiot?',text:'Fancy a round of Who Invited the Idiot?',url};
+ try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);$('shareGame').textContent='LINK COPIED!';setTimeout(()=>{$('shareGame').textContent='SHARE GAME'},1800)}catch{prompt('Copy this link:',url)}
 }
 function start(){
  selectedDifficulty=$('classicDifficulty').value;
@@ -171,4 +195,4 @@ $('modeToggle').onclick=()=>{choiceMode=!choiceMode;$('modeToggle').textContent=
 $('pass').onclick=()=>answer(false,'pass');$('leaveGame').onclick=()=>{if(confirm('End this game?'))finish()};$('micRetry').onclick=()=>{stopRec();recognitionRetries=0;listen(turn)};$('again').onclick=()=>{$('end').classList.add('hidden');$('classicSetup').classList.remove('hidden')};$('home').onclick=()=>location.href='./index.html';
 $('repeat').onclick=()=>{if(running&&!locked){stopRec();speak(turn)}};
 $('choicesToggle').onclick=()=>{$('modeToggle').click()};
-$('classicStart').onclick=start;requestAnimationFrame(frame);
+$('shareGame').onclick=shareGame;$('classicStart').onclick=start;requestAnimationFrame(frame);
