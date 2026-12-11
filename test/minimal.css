@@ -138,3 +138,12 @@ main>p.muted:last-child{display:none!important}
 #countdown .start-led .led-on{fill:#39ff14!important}
 #countdown .start-led .led-digit{background:transparent!important}
 #game .dial-label{color:#777!important}
+
+/* v21 — one consistent, discreet overflow on the mode-selection screen */
+#homeSettings{position:relative;text-align:right;margin:-8px 8px 10px}
+#homeSettings>summary{display:inline-block;list-style:none;font-size:23px;color:#bdbdbd!important;padding:8px 14px}
+#homeSettings>.settings-content{position:absolute;right:0;top:100%;z-index:40;width:min(285px,82vw);background:#101010!important;border:1px solid #454545!important;border-radius:14px;box-shadow:0 14px 30px #000b;text-align:left}
+#homeSettings>.settings-content>details{background:#101010;border:0;color:#ddd}
+#homeSettings>.settings-content>details>summary{font-size:13px;letter-spacing:.06em;color:#eee}
+#homeSettings #scores{background:#0a0a0a!important;border-color:#333!important}
+#homeSettings label{display:block;font-size:13px;color:#ddd;padding:10px}
