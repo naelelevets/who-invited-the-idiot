@@ -82,12 +82,13 @@ function answer(ok,method){
  feedbackTimer=setTimeout(next,550);
 }
 function frame(t){if(running){if(last)remaining-=Math.max(0,Math.min(1,(t-last)/1000));last=t;if(remaining<=0){remaining=0;finish()}renderClock()}requestAnimationFrame(frame)}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function finish(){
  running=false;starting=false;locked=true;clearInterval(countdownTimer);stopAll();WitiFX.tick(0,false);
  $('game').classList.add('hidden');$('end').classList.remove('hidden');$('finalScore').textContent=score+' CORRECT ANSWERS';
- let scores=[];try{scores=JSON.parse(localStorage.getItem('witi-classic-rebuilt-scores')||'[]')}catch{}
- scores.push({score,date:new Date().toLocaleDateString('en-GB')});scores.sort((a,b)=>b.score-a.score);scores=scores.slice(0,10);
- try{localStorage.setItem('witi-classic-rebuilt-scores',JSON.stringify(scores))}catch{}
+ let scores=[];try{scores=JSON.parse(localStorage.getItem('witi-classic-rebuilt-scores-v2')||'[]')}catch{}
+ scores.push({score,team:teamName,difficulty:selectedDifficulty,date:new Date().toLocaleDateString('en-GB')});scores.sort((a,b)=>b.score-a.score);scores=scores.slice(0,10);
+ try{localStorage.setItem('witi-classic-rebuilt-scores-v2',JSON.stringify(scores))}catch{}
  $('bestScore').textContent='PERSONAL BEST: '+(scores[0]?.score||0)+' CORRECT';
  $('classicLeaderboard').innerHTML='<h3>CLASSIC LEADERBOARD</h3>'+scores.map((entry,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:9px 12px"><span>'+(i+1)+'. '+entry.date+'</span><strong>'+entry.score+' CORRECT</strong></div>').join('');
 }
