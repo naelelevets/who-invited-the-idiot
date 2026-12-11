@@ -1,7 +1,7 @@
 import {config} from '../config.js';
 import {practiceRPC} from './practice.js';
 import {bank} from './bank.js?v=aliases12';
-import {devBank} from './dev-bank.js?v=1';
+import {devBank} from './dev-bank.js?v=2';
 const activeBank=()=>practice?devBank:bank;
 
 const $=id=>document.getElementById(id);
@@ -340,7 +340,7 @@ function paintTurn(){
   }
   const secs=seconds(remaining(player,d));
   WitiFX.tick(secs,player.you&&d.startedMs!=null&&secs>0,d.turn);
-  const hue=secs>30?'#4bd3a2':secs>10?'#e7a95d':'#e76c7d';
+  const hue=secs>30?'#39ff14':secs>10?'#ffb000':'#ff2020';
   for(const [k,v] of Object.entries({'--led':hue,'--led-dim':secs>30?'#061409':secs>10?'#251905':'#270606','--panel-glow':hue+'66'}))document.documentElement.style.setProperty(k,v);
   $('fill').style.background=hue;
   $('gameStatus').textContent=player.connected===false?'Active player offline — leave room if needed.':practice?'LOCAL PRACTICE — no server connection':'';
