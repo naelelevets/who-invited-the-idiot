@@ -120,12 +120,13 @@ function answer(ok,method){
  if(ok){feedbackTimer=setTimeout(advance,550)}else{const roast=roastAfterMistake();sayFeedback('The answer was '+question.answer+'.',()=>{if(!running)return;if(roast){$('feedback').textContent=roast;sayFeedback(roast,()=>{if(running)feedbackTimer=setTimeout(advance,180)})}else feedbackTimer=setTimeout(next,180)})}
 }
 function beep(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;const note=(freq,at,duration)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,now+at);gain.gain.exponentialRampToValueAtTime(0.10,now+at+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,now+at+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+at);osc.stop(now+at+duration+0.02)};if(kind==='go'){note(760,0,0.12);note(1040,0.16,0.22)}else note(540,0,0.085)}catch(e){}}
+function ledCountdownDigits(n){const seg={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};const paths={a:'M12 6 H48 L42 12 H18 Z',b:'M51 8 L57 14 V47 L51 53 L45 47 V18 Z',c:'M51 58 L57 64 V97 L51 103 L45 97 V64 Z',d:'M12 99 H48 L42 105 H18 Z',e:'M9 58 L15 64 V97 L9 103 L3 97 V64 Z',f:'M9 8 L15 14 V47 L9 53 L3 47 V14 Z',g:'M12 52 H48 L42 58 H18 Z'};return String(n).padStart(2,'0').split('').map(d=>'<svg class="led-digit" viewBox="0 0 60 112" aria-hidden="true">'+Object.entries(paths).map(([k,p])=>'<path d="'+p+'" class="'+(seg[Number(d)].includes(k)?'led-on':'led-off')+'"/>').join('')+'</svg>').join('')}
 function beginRoundBreak(){
  if(!running)return;
  roundBreaking=true;running=false;locked=true;stopAll();last=0;
  $('turnBody').classList.add('hidden');$('roundBreak').classList.remove('hidden');
  const completed=round,upcoming=round+1;
- $('roundBreakTitle').textContent='ROUND '+completed+' COMPLETE!';
+ $('roundBreakTitle').textContent='GET READY FOR ROUND '+upcoming;
  $('roundBreakInfo').textContent=roundCorrect+' / 6 correct · '+Math.ceil(remaining)+' seconds left';
  roundCorrect=0;
  runCountdown('roundBreakClock',()=>{roundBreaking=false;$('roundBreak').classList.add('hidden');$('turnBody').classList.remove('hidden');running=true;last=0;next();renderClock()});
@@ -133,7 +134,7 @@ function beginRoundBreak(){
 function runCountdown(id,done){
  clearInterval(countdownTimer);
  const target=$(id),deadline=performance.now()+5000;let previous=-1;
- const tick=()=>{if(!starting&&!roundBreaking)return;const n=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(n!==previous){previous=n;if(n>0){target.textContent=String(n).padStart(2,'0');beep('tick')}else{clearInterval(countdownTimer);target.textContent='GO!';beep('go');done()}}};
+ const tick=()=>{if(!starting&&!roundBreaking)return;const n=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(n!==previous){previous=n;if(n>0){target.innerHTML=ledCountdownDigits(n);beep('tick')}else{clearInterval(countdownTimer);target.innerHTML='<span class="round-go">GO!</span>';beep('go');done()}}};
  tick();countdownTimer=setInterval(tick,75);
 }
 function frame(t){if(running){if(last)remaining-=Math.max(0,Math.min(1,(t-last)/1000));last=t;if(remaining<=0){remaining=0;finish()}renderClock()}requestAnimationFrame(frame)}
@@ -168,7 +169,7 @@ async function shareGame(){
  const url=new URL('./index.html',location.href).href;
  const data={title:'Who Invited the Idiot?',text:'Fancy a round of Who Invited the Idiot?',url};
  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(url);$('shareGame').textContent='LINK COPIED!';setTimeout(()=>{$('shareGame').textContent='SHARE GAME'},1800)}catch{prompt('Copy this link:',url)}
+ try{await navigator.clipboard.writeText(url);document.querySelectorAll('[data-share-game]').forEach(b=>b.textContent='LINK COPIED!');setTimeout(()=>document.querySelectorAll('[data-share-game]').forEach(b=>b.textContent='SHARE GAME'),1800)}catch{prompt('Copy this link:',url)}
 }
 function start(){
  selectedDifficulty=$('classicDifficulty').value;
@@ -195,4 +196,4 @@ $('modeToggle').onclick=()=>{choiceMode=!choiceMode;$('modeToggle').textContent=
 $('pass').onclick=()=>answer(false,'pass');$('leaveGame').onclick=()=>{if(confirm('End this game?'))finish()};$('micRetry').onclick=()=>{stopRec();recognitionRetries=0;listen(turn)};$('again').onclick=()=>{$('end').classList.add('hidden');$('classicSetup').classList.remove('hidden')};$('home').onclick=()=>location.href='./index.html';
 $('repeat').onclick=()=>{if(running&&!locked){stopRec();speak(turn)}};
 $('choicesToggle').onclick=()=>{$('modeToggle').click()};
-$('shareGame').onclick=shareGame;$('classicStart').onclick=start;requestAnimationFrame(frame);
+document.querySelectorAll('[data-share-game]').forEach(button=>button.onclick=shareGame);$('classicStart').onclick=start;requestAnimationFrame(frame);
